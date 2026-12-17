@@ -6,10 +6,8 @@ from huggingface_hub import snapshot_download
 
 DATASETS = {
     "trace-commons": ("trace-commons/agent-traces", ["sessions/claude_code/*", "README.md"]),
-    "mimo": ("choucsan/mimo-claude-code-traces-1k", ["session/**", "README.md"]),
     "alinciocan": ("AlinCiocan/fable-5-claude-code-traces", None),
     "armand0e": ("armand0e/claude-fable-5-claude-code", None),
-    "kernelbench": ("Infatoshi/kernelbench-hard-traces", None),
 }
 
 if __name__ == "__main__":
