@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lynxpace-1 — Estimating Remaining Work in Live Coding-Agent Sessions</title>
+  <title>lynxhorizon-1 — Estimating Remaining Work in Live Coding-Agent Sessions</title>
   <style>
     :root {
       --bg: #faf9f6;
@@ -364,9 +364,8 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="topbar-title">lynxpace-1 // Technical Report</div>
+      <div class="topbar-title">lynxhorizon-1 // Technical Report</div>
       <div class="topbar-actions">
-        <a class="btn" href="pitch.html">Lynxspace Integration Brief</a>
         <button class="btn btn-primary" type="button" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
@@ -387,8 +386,8 @@
       <div class="toc-meta">
         Author: Daniel<br />
         Date: December 2026<br />
-        Tier 1: lynxpace-1 lite (measured)<br />
-        Tier 2: lynxpace-1 (training)<br />
+        Tier 1: lynxhorizon-1 lite (measured)<br />
+        Tier 2: lynxhorizon-1 flash / pro (scored)<br />
         Runtime: <code>predict.py</code><br />
         Target: Lynxspace
       </div>
@@ -397,11 +396,11 @@
     <main>
       <div class="masthead">
         <div class="kicker">Technical Report · Draft v0.1</div>
-        <h1>lynxpace-1: Estimating Remaining Work in Live Coding-Agent Sessions</h1>
+        <h1>lynxhorizon-1: Estimating Remaining Work in Live Coding-Agent Sessions</h1>
         <p class="subtitle">
           A local, model-agnostic predictor for a live coding-agent turn: compress the session so far, predict
           remaining output tokens and tool steps, then convert work into seconds using measured live speed.
-          A technical showcase of the data pipeline, the lynxpace-1 lite baseline, and the lynxpace-1 RWKV-7 fine-tune.
+          A technical showcase of the data pipeline, the lynxhorizon-1 lite baseline, and the lynxhorizon-1 RWKV-7 fine-tune.
         </p>
         <div class="meta-strip">
           <span><strong>Author:</strong> Daniel</span>
@@ -409,15 +408,6 @@
           <span><strong>Runtime:</strong> <code>python predict.py &lt;session.jsonl&gt;</code></span>
           <span><strong>Target client:</strong> Lynxspace</span>
         </div>
-      </div>
-
-      <div class="notice">
-        <div class="notice-title">lynxpace-1 fine-tuning is in progress</div>
-        <p>
-          The lynxpace-1 flash and 1.5B LoRA runs are still training. Post-training metrics are intentionally left as
-          <strong>placeholders</strong> in this draft; nothing unmeasured is claimed. The lynxpace-1 lite tier and all baselines
-          below are fully trained and scored on the held-out test split.
-        </p>
       </div>
 
       <!-- 01 OVERVIEW -->
@@ -442,7 +432,7 @@
         <div class="grid-2">
           <div class="card">
             <div class="card-tag">Classical CPU Baseline</div>
-            <h3>lynxpace-1 lite <span class="badge badge-good">Measured</span></h3>
+            <h3>lynxhorizon-1 lite <span class="badge badge-good">Measured</span></h3>
             <p>
               <code>bge-small-en-v1.5</code> summary embeddings plus 15 telemetry/model-prior features feed
               dual-head and 20th/80th quantile XGBoost boosters. Runs on an ordinary laptop CPU.
@@ -450,16 +440,16 @@
           </div>
           <div class="card">
             <div class="card-tag">Neural Tier · Linear RNN</div>
-            <h3>lynxpace-1 flash / pro <span class="badge badge-good">Scored</span></h3>
+            <h3>lynxhorizon-1 flash / pro <span class="badge badge-good">Scored</span></h3>
             <p>
               Derived from RWKV-7 (<code>x070</code>): fine-tuned 0.4B (flash) and 1.5B (pro) models, reading the same compressed
-              summary and emitting a structured JSON forecast. Checkpoints and scores are pending.
+              summary and emitting a structured JSON forecast. Both are scored in Section 07; final checkpoint selection is open.
             </p>
           </div>
         </div>
 
         <p>
-          <strong>Model lineage.</strong> <code>lynxpace-1 lite</code> is derived from <code>BAAI/bge-small-en-v1.5</code> embeddings + XGBoost. <code>lynxpace-1 flash</code> is derived from RWKV-7 <code>rwkv7-g1d-0.4b</code> and <code>lynxpace-1 pro</code> from RWKV-7 <code>rwkv7-g1n-1.5b</code> (BlinkDL), both fine-tuned with RWKV-PEFT LoRA.
+          <strong>Model lineage.</strong> <code>lynxhorizon-1 lite</code> is derived from <code>BAAI/bge-small-en-v1.5</code> embeddings + XGBoost. <code>lynxhorizon-1 flash</code> is derived from RWKV-7 <code>rwkv7-g1d-0.4b</code> and <code>lynxhorizon-1 pro</code> from RWKV-7 <code>rwkv7-g1n-1.5b</code> (BlinkDL), both fine-tuned with RWKV-PEFT LoRA.
         </p>
 
         <p>
@@ -547,11 +537,11 @@
             <text x="385" y="108" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57554f">summary + stats</text>
 
             <rect x="482" y="24" width="130" height="58" rx="8" fill="#eff4ff" stroke="#1d4ed8" />
-            <text x="547" y="48" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#1d4ed8">lynxpace-1</text>
-            <text x="547" y="66" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#474642">lynxpace-1 flash / 1.5B</text>
+            <text x="547" y="48" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#1d4ed8">lynxhorizon-1</text>
+            <text x="547" y="66" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#474642">flash / pro (RWKV-7)</text>
 
             <rect x="482" y="108" width="130" height="58" rx="8" fill="#eef7f0" stroke="#166534" />
-            <text x="547" y="132" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#166534">lynxpace-1 lite + baselines</text>
+            <text x="547" y="132" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#166534">lynxhorizon-1 lite + baselines</text>
             <text x="547" y="150" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#474642">BGE + XGBoost</text>
 
             <rect x="646" y="66" width="106" height="58" rx="8" fill="#f3f2ed" stroke="#c9c6bc" />
@@ -579,7 +569,7 @@
           <li><strong>Ingest:</strong> <code>parse_session</code> reads the harness-native log and normalizes it to timestamped events.</li>
           <li><strong>Turn segmentation:</strong> <code>split_turns</code> cuts at human prompts and discards damaged or interrupted turns.</li>
           <li><strong>Compression:</strong> <code>summary</code> produces a bounded textual state; <code>stats</code> produces numeric telemetry.</li>
-          <li><strong>Work prediction:</strong> lynxpace-1 lite or lynxpace-1 flash/pro predicts remaining tokens and steps (plus status/reason for flash/pro).</li>
+          <li><strong>Work prediction:</strong> lynxhorizon-1 lite or lynxhorizon-1 flash/pro predicts remaining tokens and steps (plus status/reason for flash/pro).</li>
           <li><strong>Rate conversion:</strong> live generation and tool rates turn predicted work into seconds and an uncertainty band.</li>
           <li><strong>Serving:</strong> <code>predict.py</code> emits one JSON object per update; a stateful <code>SessionTracker</code> smooths jitter and reports deltas.</li>
         </ol>
@@ -676,7 +666,7 @@
         </p>
         <p>
           Target distributions in the training split are heavy-tailed: median 1,550 remaining tokens (10th
-          percentile 124, 90th percentile 12,904), median 3 remaining tool steps (90th percentile 21), and median 32
+          percentile 124, 90th percentile 12,908), median 3 remaining tool steps (90th percentile 21), and median 32
           seconds remaining (90th percentile 276 s). The test split is close: median 1,444 tokens and 34 seconds
           remaining.
         </p>
@@ -688,21 +678,21 @@
         <h2>Models</h2>
 
         <h3>5.1 Baselines</h3>
-        <p>All baselines and lynxpace-1 lite share the same evaluation harness and are trained on <code>log1p(target)</code> with predictions inverted by <code>expm1</code> and floored at zero.</p>
+        <p>All baselines and lynxhorizon-1 lite share the same evaluation harness and are trained on <code>log1p(target)</code> with predictions inverted by <code>expm1</code> and floored at zero.</p>
         <table>
           <thead>
             <tr><th>Baseline</th><th>Description</th><th>What it tests</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Always typical median</strong></td><td>Predicts the training median for tokens, steps, and seconds</td><td>A sanity floor for the table</td></tr>
-            <tr><td><strong>Stats only (XGBoost)</strong></td><td>Same architecture as lynxpace-1 lite, but only the 15 telemetry/profile features</td><td>Whether the text summary adds signal at all</td></tr>
-            <tr><td><strong>Direct-seconds ablation</strong></td><td>Same features as lynxpace-1 lite, but trained directly on seconds</td><td>Whether predicting work then converting beats predicting time</td></tr>
+            <tr><td><strong>Stats only (XGBoost)</strong></td><td>Same architecture as lynxhorizon-1 lite, but only the 15 telemetry/profile features</td><td>Whether the text summary adds signal at all</td></tr>
+            <tr><td><strong>Direct-seconds ablation</strong></td><td>Same features as lynxhorizon-1 lite, but trained directly on seconds</td><td>Whether predicting work then converting beats predicting time</td></tr>
           </tbody>
         </table>
 
-        <h3>5.2 lynxpace-1 lite: embeddings plus structured telemetry</h3>
+        <h3>5.2 lynxhorizon-1 lite: embeddings plus structured telemetry</h3>
         <p>
-          lynxpace-1 lite embeds the compressed summary with <code>BAAI/bge-small-en-v1.5</code> (384 dimensions;
+          lynxhorizon-1 lite embeds the compressed summary with <code>BAAI/bge-small-en-v1.5</code> (384 dimensions;
           <code>jinaai/jina-embeddings-v2-small-en</code>, 512 dimensions, is selectable). For BGE, summaries longer
           than 1,850 characters are windowed to the first 850 and last 950 characters separated by an ellipsis so
           both the opening prompt and the latest state stay inside the model's 512-token limit. The embedding is
@@ -724,12 +714,12 @@
           <code>colsample_bytree=0.5</code>, <code>min_child_weight=8</code>, <code>seed=0</code>. Bounds are clamped
           so <code>low ≤ mid ≤ high</code>. The model and its embedding configuration are serialized to a single
           JSON file (<code>models/lite.json</code>); embedding vectors are cached on disk by SHA-256 of the model ID
-          plus prepared text. In production, lynxpace-1 lite runs on a laptop CPU and keeps the embedder hot in memory.
+          plus prepared text. In production, lynxhorizon-1 lite runs on a laptop CPU and keeps the embedder hot in memory.
         </p>
 
-        <h3>5.3 lynxpace-1 flash and pro: fine-tuning RWKV-7</h3>
+        <h3>5.3 lynxhorizon-1 flash and pro: fine-tuning RWKV-7</h3>
         <p>
-          <strong>lynxpace-1 flash and pro</strong> are the neural tier: two models derived from <strong>RWKV-7
+          <strong>lynxhorizon-1 flash and pro</strong> are the neural tier: two models derived from <strong>RWKV-7
           (<code>x070</code>)</strong> linear-attention models that read the same compressed summary and generate a
           short structured forecast instead of a single scalar:
         </p>
@@ -748,8 +738,8 @@
             <tr><th>Model</th><th>Base checkpoint</th><th class="num">Layers</th><th class="num">Embedding dim</th><th class="num">Context</th><th class="num">Vocab</th></tr>
           </thead>
           <tbody>
-            <tr><td>lynxpace-1 flash</td><td><code>rwkv7-g1d-0.4b</code></td><td class="num">24</td><td class="num">1,024</td><td class="num">4,096</td><td class="num">65,536</td></tr>
-            <tr><td>lynxpace-1 pro</td><td><code>rwkv7-g1n-1.5b</code></td><td class="num">24</td><td class="num">2,048</td><td class="num">8,192</td><td class="num">65,536</td></tr>
+            <tr><td>lynxhorizon-1 flash</td><td><code>rwkv7-g1d-0.4b</code></td><td class="num">24</td><td class="num">1,024</td><td class="num">4,096</td><td class="num">65,536</td></tr>
+            <tr><td>lynxhorizon-1 pro</td><td><code>rwkv7-g1n-1.5b</code></td><td class="num">24</td><td class="num">2,048</td><td class="num">8,192</td><td class="num">65,536</td></tr>
           </tbody>
         </table>
 
@@ -773,8 +763,8 @@
             <tr><td>Adapter</td><td>RWKV-PEFT Rank-16 LoRA (<code>r=16</code>, <code>lora_alpha=64</code>, <code>lora_dropout=0.05</code>)</td></tr>
             <tr><td>Precision</td><td><code>bf16</code></td></tr>
             <tr><td>Parallelism</td><td>DeepSpeed Stage 1, 1 GPU, gradient checkpointing</td></tr>
-            <tr><td>Learning rate</td><td><code>3e-5</code> → <code>5e-6</code></td></tr>
-            <tr><td>Epochs</td><td>3 (default), one checkpoint saved per epoch</td></tr>
+            <tr><td>Learning rate</td><td><code>1e-4</code> → <code>1e-5</code>, cosine schedule, 30 warm-up steps (<code>train.sh</code> defaults)</td></tr>
+            <tr><td>Epochs</td><td>3 (script default), one checkpoint saved per epoch; the scored 1.5B run covers 2 epochs</td></tr>
             <tr><td>Micro-batch</td><td>8 (0.4B) / 4 (1.5B)</td></tr>
             <tr><td>Hardware</td><td>Google Colab L4 / A100 via <code>rwkv_eta/train.sh</code></td></tr>
             <tr><td>Weight export</td><td>Adapters automatically merged into standalone <code>.pth</code> files with <code>merge/merge_lora.py</code></td></tr>
@@ -792,7 +782,7 @@
         </p>
         <div class="notice" style="margin-top:18px;">
           <div class="notice-title">Status — December 2026</div>
-          <p>lynxpace-1 flash and pro checkpoints have been scored (Section 07). The final checkpoint is not selected yet: epoch 1 and epoch 2 of pro are both reported.</p>
+          <p>lynxhorizon-1 flash and pro checkpoints have been scored (Section 07). The final checkpoint is not selected yet: epoch 1 and epoch 2 of pro are both reported.</p>
         </div>
       </section>
 
@@ -819,7 +809,7 @@ python predict.py --serve --mode lite                    # stdin: session path -
           <li><strong>Completed or interrupted turns:</strong> the runtime emits a zeroed payload (<code>status: "done"</code>, <code>reason: "turn complete"</code>).</li>
           <li><strong>Smoothing:</strong> <code>SessionTracker</code> resets on a new turn. For small raw-ETA changes (<code>|Δ| &lt; 15 s</code>) it applies a <code>0.45</code> new / <code>0.55</code> previous EMA. For larger jumps it snaps harder (<code>0.7</code> new / <code>0.3</code> previous) and reports the raw jump in <code>delta_seconds</code>, so the UI can show a delta pill instead of hiding a genuine scope change.</li>
           <li><strong>Uncertainty band:</strong> when quantile token predictions exist, the band converts the 20th/80th token quantiles with <code>0.7×</code>/<code>1.3×</code> steps; otherwise it falls back to stage spreads (<code>cold_start</code> 0.50–1.85, <code>early</code> 0.65–1.55, <code>mid</code> 0.75–1.35, <code>late</code> 0.85–1.20). The band always encloses the point estimate.</li>
-          <li><strong>Status and reason:</strong> rule-based <code>diagnose()</code> labels come only from events seen so far (<code>starting</code>, <code>reading</code>, <code>editing</code>, <code>verifying</code>, <code>tests failing</code>, <code>fixing errors</code>, <code>delegating</code>, <code>wrapping_up</code>, <code>working</code>). For lynxpace-1, generated labels can take precedence.</li>
+          <li><strong>Status and reason:</strong> rule-based <code>diagnose()</code> labels come only from events seen so far (<code>starting</code>, <code>reading</code>, <code>editing</code>, <code>verifying</code>, <code>tests failing</code>, <code>fixing errors</code>, <code>delegating</code>, <code>wrapping_up</code>, <code>working</code>). For lynxhorizon-1, generated labels can take precedence.</li>
           <li><strong>Error handling:</strong> malformed or incomplete trailing lines are skipped during parsing; runtime exceptions surface as a plain error message (CLI exit code 1) or a JSON <code>{"error": ...}</code> line in watch/serve modes.</li>
         </ul>
 
@@ -844,8 +834,8 @@ python predict.py --serve --mode lite                    # stdin: session path -
         </p>
         <p>
           Lynxspace consumes this contract through an <code>EtaProvider</code> adapter (mock provider during
-          development, subprocess provider against <code>--serve</code> once weights are attached); the full
-          integration rules live in <a href="pitch.html">pitch.html</a>.
+          development, subprocess provider against <code>--serve</code> once weights are attached); the JSON contract above is the full
+          integration surface.
         </p>
       </section>
 
@@ -862,18 +852,18 @@ python predict.py --serve --mode lite                    # stdin: session path -
           for <code>cold_start</code>, <code>early</code>, <code>mid</code>, and <code>late</code>. To convert
           predicted tokens and steps into seconds for this offline table, evaluation uses each example's model
           throughput prior and a default 2.5 s tool wait—not live measured rates—so the table isolates
-          work-prediction quality. Latency is measured in milliseconds per estimate on the test machine; lynxpace-1 lite's
+          work-prediction quality. Latency is measured in milliseconds per estimate on the test machine; lynxhorizon-1 lite's
           figure includes embedding the summary without a cache.
         </p>
 
         <h3>7.2 Main results</h3>
-        <p>The first table is the full held-out split (5,104 examples, 111 sessions). lynxpace-1 lite is derived from BGE-small + XGBoost; lynxpace-1 flash from RWKV-7 0.4B; lynxpace-1 pro from RWKV-7 1.5B.</p><table><thead><tr><th>Model</th><th class="num">Token MAE</th><th class="num">Step MAE</th><th class="num">ETA MAE (s)</th><th class="num">ETA median (s)</th><th class="num">ms / est</th></tr></thead><tbody><tr><td>Always typical median</td><td class="num">4,379.4</td><td class="num">6.57</td><td class="num">102.0</td><td class="num">27.3</td><td class="num">0.0</td></tr><tr><td>Stats only (XGBoost)</td><td class="num">4,056.3</td><td class="num">5.86</td><td class="num">93.7</td><td class="num">24.8</td><td class="num">0.0</td></tr><tr><td>Direct-seconds ablation</td><td class="num">—</td><td class="num">—</td><td class="num">91.3</td><td class="num">25.1</td><td class="num">0.0</td></tr><tr><td>lynxpace-1 lite</td><td class="num">4,027.7</td><td class="num">5.74</td><td class="num">93.1</td><td class="num">23.8</td><td class="num">50.4</td></tr><tr><td>lynxpace-1 flash</td><td class="num">4,512.7</td><td class="num">8.15</td><td class="num">107.9</td><td class="num">25.0</td><td class="num">1,231.6</td></tr><tr><td>lynxpace-1 pro (epoch 2)</td><td class="num">4,072.6</td><td class="num">6.57</td><td class="num">96.7</td><td class="num">27.4</td><td class="num">1,263.0</td></tr></tbody></table><h4>100-row benchmark: local tiers versus frontier CLIs</h4><table><thead><tr><th>Model</th><th class="num">n</th><th class="num">Token MAE</th><th class="num">ETA MAE (s)</th><th class="num">ETA median (s)</th><th class="num">FLOPs / query</th><th class="num">Harness</th></tr></thead><tbody><tr><td>typical</td><td class="num">100</td><td class="num">4,125</td><td class="num">107.1</td><td class="num">26.7</td><td class="num">~0 (lookup)</td><td class="num">local</td></tr><tr><td>stats</td><td class="num">100</td><td class="num">3,863</td><td class="num">101.3</td><td class="num">25.9</td><td class="num">~0 (lookup)</td><td class="num">local</td></tr><tr><td>lynxpace-1 lite</td><td class="num">100</td><td class="num">3,699</td><td class="num">97.4</td><td class="num">23.0</td><td class="num">1.0e10</td><td class="num">local</td></tr><tr><td>lynxpace-1 flash</td><td class="num">100</td><td class="num">4,220</td><td class="num">105.0</td><td class="num">20.2</td><td class="num">2.7e11</td><td class="num">local</td></tr><tr><td>lynxpace-1 pro ep1</td><td class="num">100</td><td class="num">3,461</td><td class="num">97.5</td><td class="num">19.8</td><td class="num">1.0e12</td><td class="num">local</td></tr><tr><td>lynxpace-1 pro ep2</td><td class="num">100</td><td class="num">4,114</td><td class="num">109.9</td><td class="num">33.6</td><td class="num">1.0e12</td><td class="num">local</td></tr><tr><td>deepseek-v4.1-flash</td><td class="num">100</td><td class="num">3,370</td><td class="num">97.4</td><td class="num">27.1</td><td class="num">1.4e13</td><td class="num">opencode (headless)</td></tr><tr><td>kimi-k3.1-pro</td><td class="num">100</td><td class="num">3,440</td><td class="num">99.6</td><td class="num">27.3</td><td class="num">2.9e14</td><td class="num">opencode (headless)</td></tr><tr><td>gpt-6-luna</td><td class="num">100</td><td class="num">3,842</td><td class="num">100.2</td><td class="num">25.8</td><td class="num">8.3e12 to 3.1e13</td><td class="num">opencode (headless)</td></tr><tr><td>claude-sonnet-5.5</td><td class="num">100</td><td class="num">3,407</td><td class="num">94.5</td><td class="num">22.7</td><td class="num">2.3e13 to 7.8e13</td><td class="num">Claude Code</td></tr><tr><td>claude-opus-5.5*</td><td class="num">27</td><td class="num">3,981</td><td class="num">81.5</td><td class="num">23.1</td><td class="num">1.0e14 to 3.0e14</td><td class="num">Claude Code</td></tr></tbody></table><figure class="chart"><img src="figures/1_pareto_compute_frontier.png" alt="Inference-compute Pareto frontier: FLOPs per query versus ETA error." loading="lazy" /><figcaption>Figure 1. Inference-compute Pareto frontier: FLOPs per query versus ETA error.</figcaption></figure><figure class="chart"><img src="figures/2_lynxpace_pro_loss_curve.png" alt="lynxpace-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary." loading="lazy" /><figcaption>Figure 2. lynxpace-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary.</figcaption></figure><p class="bench-note">Frontier numbers use each vendor's official harness (Claude Code for Claude; opencode headless for the open and Luna models) on the same 100-row seed-1 slice. claude-opus-5.5 is a partial run (n=27, cold_start and early rows only) and is excluded from the frontier line. gemini-4-neon is pending. FLOPs = 2 x N_active x (T_in + T_out) with T_in = 312 uncached trace tokens and T_out = measured output + thinking tokens; closed-model active parameters are estimates (Luna 8-30B, Sonnet 30-100B, Opus 100-300B), shown as ranges. * = partial run.</p>
+        <p>The first table is the full held-out split (5,104 examples, 111 sessions). lynxhorizon-1 lite is derived from BGE-small + XGBoost; lynxhorizon-1 flash from RWKV-7 0.4B; lynxhorizon-1 pro from RWKV-7 1.5B.</p><table><thead><tr><th>Model</th><th class="num">Token MAE</th><th class="num">Step MAE</th><th class="num">ETA MAE (s)</th><th class="num">ETA median (s)</th><th class="num">ms / est</th></tr></thead><tbody><tr><td>Always typical median</td><td class="num">4,379.4</td><td class="num">6.57</td><td class="num">102.0</td><td class="num">27.3</td><td class="num">0.0</td></tr><tr><td>Stats only (XGBoost)</td><td class="num">4,056.3</td><td class="num">5.86</td><td class="num">93.7</td><td class="num">24.8</td><td class="num">0.0</td></tr><tr><td>Direct-seconds ablation</td><td class="num">—</td><td class="num">—</td><td class="num">91.3</td><td class="num">25.1</td><td class="num">0.0</td></tr><tr><td>lynxhorizon-1 lite</td><td class="num">4,027.7</td><td class="num">5.74</td><td class="num">93.1</td><td class="num">23.8</td><td class="num">50.4</td></tr><tr><td>lynxhorizon-1 flash</td><td class="num">4,512.7</td><td class="num">8.15</td><td class="num">107.9</td><td class="num">25.0</td><td class="num">1,231.6</td></tr><tr><td>lynxhorizon-1 pro (epoch 2)</td><td class="num">4,072.6</td><td class="num">6.57</td><td class="num">96.7</td><td class="num">27.4</td><td class="num">1,263.0</td></tr></tbody></table><p class="bench-note">ms / est for flash and pro was measured with GPU inference (<code>--device cuda</code>); lite and the baselines ran on CPU.</p><h4>100-row benchmark: local tiers versus frontier CLIs</h4><table><thead><tr><th>Model</th><th class="num">n</th><th class="num">Token MAE</th><th class="num">ETA MAE (s)</th><th class="num">ETA median (s)</th><th class="num">FLOPs / query</th><th class="num">Harness</th></tr></thead><tbody><tr><td>typical</td><td class="num">100</td><td class="num">4,125</td><td class="num">107.1</td><td class="num">26.7</td><td class="num">~0 (lookup)</td><td class="num">local</td></tr><tr><td>stats</td><td class="num">100</td><td class="num">3,863</td><td class="num">101.3</td><td class="num">25.9</td><td class="num">~0 (lookup)</td><td class="num">local</td></tr><tr><td>lynxhorizon-1 lite</td><td class="num">100</td><td class="num">3,699</td><td class="num">97.4</td><td class="num">23.0</td><td class="num">1.0e10</td><td class="num">local</td></tr><tr><td>lynxhorizon-1 flash</td><td class="num">100</td><td class="num">4,220</td><td class="num">105.0</td><td class="num">20.2</td><td class="num">2.7e11</td><td class="num">local</td></tr><tr><td>lynxhorizon-1 pro ep1</td><td class="num">100</td><td class="num">3,461</td><td class="num">97.5</td><td class="num">19.8</td><td class="num">1.0e12</td><td class="num">local</td></tr><tr><td>lynxhorizon-1 pro ep2</td><td class="num">100</td><td class="num">4,114</td><td class="num">109.9</td><td class="num">33.6</td><td class="num">1.0e12</td><td class="num">local</td></tr><tr><td>deepseek-v4.1-flash</td><td class="num">100</td><td class="num">3,370</td><td class="num">97.4</td><td class="num">27.1</td><td class="num">1.4e13</td><td class="num">opencode (headless)</td></tr><tr><td>kimi-k3.1-pro</td><td class="num">100</td><td class="num">3,440</td><td class="num">99.6</td><td class="num">27.3</td><td class="num">2.9e14</td><td class="num">opencode (headless)</td></tr><tr><td>gpt-6-luna</td><td class="num">100</td><td class="num">3,842</td><td class="num">100.2</td><td class="num">25.8</td><td class="num">8.3e12 to 3.1e13</td><td class="num">opencode (headless)</td></tr><tr><td>claude-sonnet-5.5</td><td class="num">100</td><td class="num">3,407</td><td class="num">94.5</td><td class="num">22.7</td><td class="num">2.3e13 to 7.8e13</td><td class="num">Claude Code</td></tr><tr><td>claude-opus-5.5*</td><td class="num">27</td><td class="num">3,981</td><td class="num">81.5</td><td class="num">23.1</td><td class="num">1.0e14 to 3.0e14</td><td class="num">Claude Code</td></tr></tbody></table><figure class="chart"><img src="figures/1_pareto_compute_frontier.png" alt="Inference-compute Pareto frontier: FLOPs per query versus median and mean ETA error." loading="lazy" /><figcaption>Figure 1. Inference-compute Pareto frontier: FLOPs per query versus median and mean ETA error.</figcaption></figure><figure class="chart"><img src="figures/2_lynxhorizon_pro_loss_curve.png" alt="lynxhorizon-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary." loading="lazy" /><figcaption>Figure 2. lynxhorizon-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary.</figcaption></figure><p class="bench-note">Frontier numbers use each vendor's official harness (Claude Code for Claude; opencode headless for the open and Luna models) on the same 100-row seed-1 slice. claude-opus-5.5 is a partial run (n=27, cold_start and early rows only) and is excluded from the frontier line. gemini-4-neon is pending. FLOPs = 2 x N_active x (T_in + T_out) with T_in = 312 uncached trace tokens and T_out = measured output + thinking tokens; closed-model active parameters are estimates (Luna 8-30B, Sonnet 30-100B, Opus 100-300B), shown as ranges. * = partial run.</p>
 
         <h3>7.3 Error by turn stage</h3>
-        <p>Token MAE by stage on the 100-row slice (15 cold_start, 30 early, 35 mid, 20 late).</p><table><thead><tr><th>Model</th><th class="num">cold_start</th><th class="num">early</th><th class="num">mid</th><th class="num">late</th></tr></thead><tbody><tr><td>typical</td><td class="num">6,920</td><td class="num">4,784</td><td class="num">4,249</td><td class="num">821</td></tr><tr><td>stats</td><td class="num">6,806</td><td class="num">4,580</td><td class="num">2,923</td><td class="num">2,225</td></tr><tr><td>lynxpace-1 lite</td><td class="num">6,452</td><td class="num">4,476</td><td class="num">3,091</td><td class="num">1,533</td></tr><tr><td>lynxpace-1 flash</td><td class="num">7,142</td><td class="num">5,072</td><td class="num">3,802</td><td class="num">1,483</td></tr><tr><td>lynxpace-1 pro ep1</td><td class="num">6,070</td><td class="num">3,789</td><td class="num">3,047</td><td class="num">1,735</td></tr><tr><td>lynxpace-1 pro ep2</td><td class="num">6,525</td><td class="num">4,038</td><td class="num">4,342</td><td class="num">2,022</td></tr><tr><td>deepseek-v4.1-flash</td><td class="num">4,962</td><td class="num">4,537</td><td class="num">2,179</td><td class="num">2,507</td></tr><tr><td>kimi-k3.1-pro</td><td class="num">5,275</td><td class="num">4,110</td><td class="num">3,242</td><td class="num">1,407</td></tr><tr><td>gpt-6-luna</td><td class="num">7,292</td><td class="num">4,868</td><td class="num">3,223</td><td class="num">801</td></tr><tr><td>claude-sonnet-5.5</td><td class="num">5,850</td><td class="num">4,052</td><td class="num">3,298</td><td class="num">800</td></tr><tr><td>claude-opus-5.5*</td><td class="num">3,706</td><td class="num">4,324</td><td class="num">—</td><td class="num">—</td></tr></tbody></table><figure class="chart"><img src="figures/3_error_by_turn_stage.png" alt="Mean token error by turn stage for the local models and the frontier CLIs." loading="lazy" /><figcaption>Figure 3. Mean token error by turn stage for the local models and the frontier CLIs.</figcaption></figure>
+        <p>Token MAE by stage on the 100-row slice (15 cold_start, 30 early, 35 mid, 20 late).</p><table><thead><tr><th>Model</th><th class="num">cold_start</th><th class="num">early</th><th class="num">mid</th><th class="num">late</th></tr></thead><tbody><tr><td>typical</td><td class="num">6,920</td><td class="num">4,784</td><td class="num">4,249</td><td class="num">821</td></tr><tr><td>stats</td><td class="num">6,806</td><td class="num">4,580</td><td class="num">2,923</td><td class="num">2,225</td></tr><tr><td>lynxhorizon-1 lite</td><td class="num">6,452</td><td class="num">4,476</td><td class="num">3,091</td><td class="num">1,533</td></tr><tr><td>lynxhorizon-1 flash</td><td class="num">7,142</td><td class="num">5,072</td><td class="num">3,802</td><td class="num">1,483</td></tr><tr><td>lynxhorizon-1 pro ep1</td><td class="num">6,070</td><td class="num">3,789</td><td class="num">3,047</td><td class="num">1,735</td></tr><tr><td>lynxhorizon-1 pro ep2</td><td class="num">6,525</td><td class="num">4,038</td><td class="num">4,342</td><td class="num">2,022</td></tr><tr><td>deepseek-v4.1-flash</td><td class="num">4,962</td><td class="num">4,537</td><td class="num">2,179</td><td class="num">2,507</td></tr><tr><td>kimi-k3.1-pro</td><td class="num">5,275</td><td class="num">4,110</td><td class="num">3,242</td><td class="num">1,407</td></tr><tr><td>gpt-6-luna</td><td class="num">7,292</td><td class="num">4,868</td><td class="num">3,223</td><td class="num">801</td></tr><tr><td>claude-sonnet-5.5</td><td class="num">5,850</td><td class="num">4,052</td><td class="num">3,298</td><td class="num">800</td></tr><tr><td>claude-opus-5.5*</td><td class="num">3,706</td><td class="num">4,324</td><td class="num">—</td><td class="num">—</td></tr></tbody></table><figure class="chart"><img src="figures/3_error_by_turn_stage.png" alt="Mean token error by turn stage for the local models and the frontier CLIs." loading="lazy" /><figcaption>Figure 3. Mean token error by turn stage for the local models and the frontier CLIs.</figcaption></figure>
 
         <h3>7.4 What the numbers say</h3>
-        <ul><li>On the full 5,104-example split lynxpace-1 lite has the lowest token and step error and the lowest median ETA error (23.8s). lynxpace-1 pro (epoch 2) is the best model on early turns (6,454 token MAE versus 6,999.9 for lite), and no tier beats the stats-only baseline by a wide margin.</li><li>On the 100-row stratified slice every model lands inside a narrow band: mean ETA error is 94.5s to 109.9s. At n=100 that spread is within noise, so the honest reading is that the frontier CLIs do not clearly beat a 1e10-FLOP model here. The clearest separation is lynxpace-1 pro epoch 1 (median 19.8s) versus epoch 2 (33.6s): epoch 2 is worse on this slice, so checkpoint selection matters.</li><li>Compute spans four orders of magnitude: about 1e10 FLOPs per query for lite, about 1e12 for pro, and 1e13 to 3e14 for the frontier models. Kimi's cost is dominated by its thinking tokens (1079 output plus thinking tokens per query). On the median-error frontier the non-dominated points are lite, flash and pro epoch 1.</li><li>The error distribution is heavy-tailed: lite's p50 / p75 / p90 error is 23.81s / 74.27s / 226.88s, so the mean (93.1s) is driven by a few long debugging spirals. Its [low, high] bands cover only 44.1% (ETA) and 54.5% (tokens) of outcomes against a 60% target, so the bands are under-covered.</li></ul><figure class="chart"><img src="figures/4_error_cdf_coverage.png" alt="lynxpace-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage." loading="lazy" /><figcaption>Figure 4. lynxpace-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage.</figcaption></figure>
+        <ul><li>On the full 5,104-example split lynxhorizon-1 lite has the lowest token and step error and the lowest median ETA error (23.8s). lynxhorizon-1 pro (epoch 2) is the best model on early turns (6,454 token MAE versus 6,999.9 for lite), and no tier beats the stats-only baseline by a wide margin.</li><li>On the 100-row stratified slice every model lands inside a narrow band: mean ETA error is 94.5s to 109.9s. At n=100 that spread is within noise, so the honest reading is that the frontier CLIs do not clearly beat a 1e10-FLOP model here. The clearest separation is lynxhorizon-1 pro epoch 1 (median 19.8s) versus epoch 2 (33.6s): epoch 2 is worse on this slice, so checkpoint selection matters.</li><li>Compute spans four orders of magnitude: about 1e10 FLOPs per query for lite, about 1e12 for pro, and 1e13 to 3e14 for the frontier models. Kimi's cost is dominated by its thinking tokens (1079 output plus thinking tokens per query). On the median-error panel of Figure 1 (the typical and stats lookups are not plotted) the non-dominated points are lite, flash and pro epoch 1; on the mean-error panel the frontier is lite, then claude-sonnet-5.5 (94.5s), a 2.9s gain that is within noise.</li><li>The error distribution is heavy-tailed: lite's p50 / p75 / p90 error is 23.81s / 74.27s / 226.88s, so the mean (93.1s) is driven by a few long debugging spirals. Its [low, high] bands cover only 44.1% (ETA) and 54.5% (tokens) of outcomes against a 60% target, so the bands are under-covered.</li><li>The direct-seconds ablation does not lose on this offline table: its mean ETA error is 91.3s versus 93.1s for lite (its median is 25.1s versus 23.8s). The work-then-convert design is chosen for transfer across models and live speeds, which a static-prior table cannot test, not because it wins here.</li></ul><figure class="chart"><img src="figures/4_error_cdf_coverage.png" alt="lynxhorizon-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage." loading="lazy" /><figcaption>Figure 4. lynxhorizon-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage.</figcaption></figure>
       </section>
 
       <!-- 08 LIMITS -->
@@ -881,12 +871,12 @@ python predict.py --serve --mode lite                    # stdin: session path -
         <div class="sec-num">Section 08</div>
         <h2>Limitations and next steps</h2>
         <ul>
-          <li><strong>lynxpace-1 flash and pro are not finished.</strong> Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2.</li>
+          <li><strong>lynxhorizon-1 flash and pro are not finished.</strong> Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2.</li>
           <li><strong>The corpus is mostly private logs.</strong> The majority of train and test examples come from the author's local sessions, so external readers cannot reproduce the full split; only the public trace portions are independently obtainable. The local logs are never redistributed.</li>
           <li><strong>Model DNA priors are approximate and early.</strong> The offline profiles are hand-curated approximations inspired by public Artificial Analysis benchmarks, not synchronized figures. They will be refreshed for production use.</li>
           <li><strong>Offline ETA error is not live countdown error.</strong> The evaluation table converts work with static priors; the runtime uses live measured generation and tool rates plus smoothing, which should behave differently on real sessions.</li>
           <li><strong>Cost is an output-token estimate.</strong> <code>est_cost_usd</code> multiplies predicted remaining output tokens by a single output-price prior and ignores cache pricing, input tokens, and provider-specific billing.</li>
-          <li><strong>Labels and bands are heuristic.</strong> <code>status</code>/<code>reason</code> are rule-based in lynxpace-1 lite, and quantile bands are uncalibrated coverage-wise; neither should be read as a probabilistic guarantee yet.</li>
+          <li><strong>Labels and bands are heuristic.</strong> <code>status</code>/<code>reason</code> are rule-based in lynxhorizon-1 lite, and quantile bands are uncalibrated coverage-wise; neither should be read as a probabilistic guarantee yet.</li>
           <li><strong>No claim beyond the measurement.</strong> If a tier does not beat the stats-only baseline on the held-out split, the table says so; future work includes larger public trace collections, calibrated bands, and production checks on more harnesses.</li>
         </ul>
       </section>
@@ -900,10 +890,10 @@ python predict.py --serve --mode lite                    # stdin: session path -
         <pre><code># Data
 python scripts/build_dataset.py data/raw/trace-commons data/raw/alinciocan data/raw/armand0e --own
 
-# lynxpace-1 lite and baselines (CPU)
+# lynxhorizon-1 lite and baselines (CPU)
 python scripts/train.py
 
-# lynxpace-1 SFT data + training on Colab GPU
+# lynxhorizon-1 SFT data + training on Colab GPU
 python rwkv_eta/prepare.py
 bash rwkv_eta/train.sh data/rwkv 1.5b
 
@@ -915,7 +905,7 @@ python predict.py path/to/session.jsonl --mode lite</code></pre>
         <p>
           Dependencies are listed in <code>requirements.txt</code> (Python 3.11, <code>numpy</code>,
           <code>xgboost</code>, <code>fastembed</code>, <code>huggingface_hub</code>, <code>pytest</code>);
-          lynxpace-1 inference/training additionally needs <code>rwkv</code>, <code>torch</code>, and the
+          lynxhorizon-1 inference/training additionally needs <code>rwkv</code>, <code>torch</code>, and the
           RWKV-PEFT stack on a GPU.
         </p>
 
@@ -931,14 +921,14 @@ python predict.py path/to/session.jsonl --mode lite</code></pre>
             <tr><td><code>eta/aa.py</code></td><td>Offline model profiles, cost estimate, fast-tier speed comparison</td></tr>
             <tr><td><code>eta/speeds.py</code></td><td>Live rate measurement, work-to-seconds conversion, ETA bands, persisted priors</td></tr>
             <tr><td><code>eta/status.py</code></td><td>Rule-based status/reason diagnosis</td></tr>
-            <tr><td><code>eta/lite.py</code></td><td>lynxpace-1 lite dual-head + quantile XGBoost model and embedding cache</td></tr>
+            <tr><td><code>eta/lite.py</code></td><td>lynxhorizon-1 lite dual-head + quantile XGBoost model and embedding cache</td></tr>
             <tr><td><code>eta/evaluate.py</code></td><td>Token, step, second metrics overall and by stage</td></tr>
             <tr><td><code>rwkv_eta/prepare.py</code></td><td>Build SFT rows and median fallback payload</td></tr>
             <tr><td><code>rwkv_eta/train.sh</code></td><td>RWKV-PEFT LoRA training + auto-merge script</td></tr>
             <tr><td><code>rwkv_eta/model.py</code></td><td>RWKV-7 inference, prefix-state cache, JSON/partial parser, fallback</td></tr>
             <tr><td><code>rwkv_eta/score.py</code></td><td>Score a checkpoint on <code>data/test.jsonl</code> and append to <code>models/results.json</code></td></tr>
             <tr><td><code>predict.py</code></td><td>CLI, watch/serve modes, smoothing tracker, JSON output</td></tr>
-            <tr><td><code>scripts/</code></td><td>Dataset download/build, peek inspection, training driver</td></tr>
+            <tr><td><code>scripts/</code></td><td>Dataset download/build, peek inspection, lite training, frontier scoring, charts, benchmark injection</td></tr>
           </tbody>
         </table>
 
@@ -954,7 +944,7 @@ python predict.py path/to/session.jsonl --mode lite</code></pre>
       </section>
 
       <div class="footer">
-        <span>lynxpace-1 — Technical Report (draft v0.1)</span>
+        <span>lynxhorizon-1 — Technical Report (draft v0.1)</span>
         <span>Daniel · December 2026</span>
       </div>
     </main>

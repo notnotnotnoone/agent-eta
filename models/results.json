@@ -1,0 +1,288 @@
+{
+  "typical": {
+    "mae_tokens": 4379.4,
+    "median_err_tokens": 1289.0,
+    "mae_steps": 6.57,
+    "median_err_steps": 3.0,
+    "mae_s": 102.0,
+    "median_err_s": 27.3,
+    "by_stage": {
+      "cold_start": {
+        "count": 770,
+        "mae_tokens": 5839.0,
+        "mae_steps": 8.19,
+        "mae_s": 117.7
+      },
+      "early": {
+        "count": 1516,
+        "mae_tokens": 7359.0,
+        "mae_steps": 10.57,
+        "mae_s": 165.5
+      },
+      "mid": {
+        "count": 1803,
+        "mae_tokens": 2992.4,
+        "mae_steps": 4.86,
+        "mae_s": 82.1
+      },
+      "late": {
+        "count": 1015,
+        "mae_tokens": 1285.3,
+        "mae_steps": 2.42,
+        "mae_s": 30.3
+      }
+    },
+    "ms_per_estimate": 0.0
+  },
+  "stats": {
+    "mae_tokens": 4056.3,
+    "median_err_tokens": 1066.6,
+    "mae_steps": 5.86,
+    "median_err_steps": 2.37,
+    "mae_s": 93.7,
+    "median_err_s": 24.8,
+    "by_stage": {
+      "cold_start": {
+        "count": 770,
+        "mae_tokens": 5765.6,
+        "mae_steps": 8.14,
+        "mae_s": 117.0
+      },
+      "early": {
+        "count": 1516,
+        "mae_tokens": 6949.4,
+        "mae_steps": 9.65,
+        "mae_s": 156.6
+      },
+      "mid": {
+        "count": 1803,
+        "mae_tokens": 2197.8,
+        "mae_steps": 2.89,
+        "mae_s": 62.0
+      },
+      "late": {
+        "count": 1015,
+        "mae_tokens": 1739.9,
+        "mae_steps": 3.73,
+        "mae_s": 38.6
+      }
+    },
+    "ms_per_estimate": 0.0
+  },
+  "direct_sec": {
+    "mae_tokens": 4056.3,
+    "median_err_tokens": 1066.6,
+    "mae_steps": 5.86,
+    "median_err_steps": 2.37,
+    "mae_s": 91.3,
+    "median_err_s": 25.1,
+    "by_stage": {
+      "cold_start": {
+        "count": 770,
+        "mae_tokens": 5765.6,
+        "mae_steps": 8.14,
+        "mae_s": 113.7
+      },
+      "early": {
+        "count": 1516,
+        "mae_tokens": 6949.4,
+        "mae_steps": 9.65,
+        "mae_s": 153.7
+      },
+      "mid": {
+        "count": 1803,
+        "mae_tokens": 2197.8,
+        "mae_steps": 2.89,
+        "mae_s": 59.5
+      },
+      "late": {
+        "count": 1015,
+        "mae_tokens": 1739.9,
+        "mae_steps": 3.73,
+        "mae_s": 37.8
+      }
+    },
+    "ms_per_estimate": 0.0
+  },
+  "lite": {
+    "mae_tokens": 4027.7,
+    "median_err_tokens": 1036.8,
+    "mae_steps": 5.74,
+    "median_err_steps": 2.34,
+    "mae_s": 93.1,
+    "median_err_s": 23.8,
+    "by_stage": {
+      "cold_start": {
+        "count": 770,
+        "mae_tokens": 5650.1,
+        "mae_steps": 7.7,
+        "mae_s": 114.1
+      },
+      "early": {
+        "count": 1516,
+        "mae_tokens": 6999.9,
+        "mae_steps": 9.73,
+        "mae_s": 157.7
+      },
+      "mid": {
+        "count": 1803,
+        "mae_tokens": 2256.6,
+        "mae_steps": 2.93,
+        "mae_s": 63.4
+      },
+      "late": {
+        "count": 1015,
+        "mae_tokens": 1503.6,
+        "mae_steps": 3.27,
+        "mae_s": 33.7
+      }
+    },
+    "ms_per_estimate": 50.4
+  },
+  "rwkv-1.5b-rwkv-0-300": {
+    "mae_tokens": 4432.4,
+    "median_err_tokens": 816.0,
+    "mae_steps": 5.82,
+    "median_err_steps": 2.0,
+    "mae_s": 101.2,
+    "median_err_s": 20.2,
+    "by_stage": {
+      "cold_start": {
+        "count": 39,
+        "mae_tokens": 9417.9,
+        "mae_steps": 10.08,
+        "mae_s": 160.5
+      },
+      "early": {
+        "count": 97,
+        "mae_tokens": 6541.7,
+        "mae_steps": 8.67,
+        "mae_s": 159.2
+      },
+      "mid": {
+        "count": 112,
+        "mae_tokens": 2191.5,
+        "mae_steps": 3.36,
+        "mae_s": 59.3
+      },
+      "late": {
+        "count": 52,
+        "mae_tokens": 1585.2,
+        "mae_steps": 2.6,
+        "mae_s": 38.5
+      }
+    },
+    "ms_per_estimate": 2147.4,
+    "unreadable_share": 0.0
+  },
+  "rwkv-1.5b-rwkv-1-300": {
+    "mae_tokens": 4255.0,
+    "median_err_tokens": 935.5,
+    "mae_steps": 5.91,
+    "median_err_steps": 2.0,
+    "mae_s": 97.9,
+    "median_err_s": 21.4,
+    "by_stage": {
+      "cold_start": {
+        "count": 39,
+        "mae_tokens": 9110.9,
+        "mae_steps": 9.72,
+        "mae_s": 146.4
+      },
+      "early": {
+        "count": 97,
+        "mae_tokens": 6374.6,
+        "mae_steps": 8.72,
+        "mae_s": 159.5
+      },
+      "mid": {
+        "count": 112,
+        "mae_tokens": 2074.6,
+        "mae_steps": 3.76,
+        "mae_s": 56.7
+      },
+      "late": {
+        "count": 52,
+        "mae_tokens": 1355.2,
+        "mae_steps": 2.44,
+        "mae_s": 35.2
+      }
+    },
+    "ms_per_estimate": 1928.8,
+    "unreadable_share": 0.0
+  },
+  "rwkv-1.5b": {
+    "mae_tokens": 4072.6,
+    "median_err_tokens": 1164.0,
+    "mae_steps": 6.57,
+    "median_err_steps": 3.0,
+    "mae_s": 96.7,
+    "median_err_s": 27.4,
+    "by_stage": {
+      "cold_start": {
+        "count": 770,
+        "mae_tokens": 5805.1,
+        "mae_steps": 9.06,
+        "mae_s": 119.9
+      },
+      "early": {
+        "count": 1516,
+        "mae_tokens": 6454.0,
+        "mae_steps": 9.73,
+        "mae_s": 148.9
+      },
+      "mid": {
+        "count": 1803,
+        "mae_tokens": 2844.3,
+        "mae_steps": 4.98,
+        "mae_s": 78.3
+      },
+      "late": {
+        "count": 1015,
+        "mae_tokens": 1383.1,
+        "mae_steps": 2.8,
+        "mae_s": 33.9
+      }
+    },
+    "ms_per_estimate": 1263.0,
+    "wall_seconds": 805.1,
+    "unreadable_share": 0.001
+  },
+  "rwkv-0.4b": {
+    "mae_tokens": 4512.7,
+    "median_err_tokens": 1030.5,
+    "mae_steps": 8.15,
+    "median_err_steps": 2.0,
+    "mae_s": 107.9,
+    "median_err_s": 25.0,
+    "by_stage": {
+      "cold_start": {
+        "count": 770,
+        "mae_tokens": 6095.2,
+        "mae_steps": 18.07,
+        "mae_s": 146.3
+      },
+      "early": {
+        "count": 1516,
+        "mae_tokens": 7757.4,
+        "mae_steps": 11.57,
+        "mae_s": 174.3
+      },
+      "mid": {
+        "count": 1803,
+        "mae_tokens": 3001.2,
+        "mae_steps": 4.52,
+        "mae_s": 81.0
+      },
+      "late": {
+        "count": 1015,
+        "mae_tokens": 1150.8,
+        "mae_steps": 1.97,
+        "mae_s": 27.3
+      }
+    },
+    "ms_per_estimate": 1231.6,
+    "wall_seconds": 691.8,
+    "unreadable_share": 0.0022
+  }
+}

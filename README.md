@@ -1,90 +1,113 @@
-# agent-eta
+# lynxhorizon
 
-Model-agnostic remaining-token, step, cost, and ETA predictor for live AI coding-agent sessions (Claude Code, Codex CLI, OpenCode, Antigravity).
+**How much longer?** A local, model-agnostic ETA for live AI coding-agent sessions (Claude Code, Codex CLI, OpenCode, Antigravity). It reads the session log your agent is already writing and predicts remaining tokens, tool steps, seconds, and cost.
 
-```powershell
-python predict.py path/to/session.jsonl
+![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
+
+```bash
+python predict.py examples/sample_session.jsonl
 ```
 
 ```json
 {
-  "eta_seconds": 75,
-  "eta_range": [50, 115],
-  "remaining_tokens": 2400,
-  "remaining_steps": 5,
-  "est_cost_usd": 0.06,
-  "status": "editing",
-  "reason": "editing auth.ts, checks pending",
-  "delta_seconds": 0,
-  "live_tok_per_s": 48.0,
-  "live_tool_s": 2.5,
+  "eta_seconds": 67,
+  "eta_range": [33, 139],
+  "remaining_tokens": 2088,
+  "remaining_steps": 6,
+  "est_cost_usd": 0.0418,
+  "status": "fixing errors",
+  "reason": "resolving tool error on export $(grep '^DISCORD_TOKEN' .env) && python3 - ",
+  "live_tok_per_s": 50.2,
+  "live_tool_s": 4.52,
   "mode": "lite"
 }
 ```
 
-## How It Works
+## What I found
 
-Instead of predicting raw wall-clock seconds (which break across models and API traffic), `agent-eta` separates **work remaining** from **live speed**:
+Remaining work in an agent turn is mostly unpredictable from the trace, and more compute doesn't fix that.
 
-$$\text{ETA} = \frac{\text{remaining\_tokens}}{\text{live\_tok/s}} + \left(\text{remaining\_steps} \times \text{live\_tool\_s}\right)$$
+- On 5,104 held-out examples, **lynxhorizon-1 lite**, an XGBoost model over `bge-small` embeddings that costs about 1e10 FLOPs per query, has the lowest token error, step error, and median ETA error (23.8 s).
+- It beats a stats-only baseline (24.8 s) and an always-predict-the-median baseline (27.3 s) by only a few seconds.
+- A LoRA fine-tune of RWKV-7 1.5B (**lynxhorizon-1 pro**), about 100x more compute, did **not** beat lite on the full split (token MAE 4,073 vs 4,028).
+- On a 100-row slice, frontier models run through their own CLIs (Claude Sonnet 5.5, Kimi, DeepSeek, GPT Luna) land at 94 to 100 s mean ETA error. Lite gets 97 s. At n=100 that spread is within noise.
 
-1. **Artificial Analysis Model DNA (`eta/aa.py`):** Maps models to capability, coding, verbosity, and price numbers so unseen future models generalize zero-shot.
-2. **Narration + 1-Line Tool Receipts (`eta/examples.py`):** Drops 800-line file dumps while keeping `PREV:` turn context, opening plans, thinking/narration arcs, `TodoWrite` counts, subagent activity, and error tails.
-3. **Two Local Inference Tiers:**
-   - **lynxpace-1 lite (`eta/lite.py`):** `bge-small-en-v1.5` (or `jina`) + dual-head & 20/80 quantile XGBoost predicting `tokens`, `[low, high]` bounds, and `steps` on CPU.
-   - **lynxpace-1 flash (`0.4B`) / pro (`1.5B`) via `rwkv_eta/`:** Derived from RWKV-7 (`rwkv7-g1d-0.4b` / `rwkv7-g1n-1.5b`). Fine-tuned on Colab (`RWKV-PEFT` LoRA, auto-merged) with incremental state prefix caching on CPU/GPU.
+![Inference-compute Pareto frontier: FLOPs per query versus median and mean ETA error.](docs/figures/1_pareto_compute_frontier.png)
 
-## Model Lineage
+I'm publishing this as a measured negative result: the bigger model lost, and the report says so.
 
-| Model | Derived from |
-|---|---|
-| lynxpace-1 lite | `BAAI/bge-small-en-v1.5` embeddings + XGBoost (dual-head, 20/80 quantile) |
-| lynxpace-1 flash | RWKV-7 `rwkv7-g1d-0.4b` (BlinkDL), LoRA fine-tuned with RWKV-PEFT |
-| lynxpace-1 pro | RWKV-7 `rwkv7-g1n-1.5b` (BlinkDL), LoRA fine-tuned with RWKV-PEFT |
+## How it works
+
+The model never predicts wall-clock seconds. It predicts work, and a runtime layer divides by speed measured from the live session:
+
+```
+ETA = remaining_tokens / live_tok_per_s + remaining_steps x live_tool_s
+```
+
+1. **Compress** the trace into a bounded summary (prompt, narration, one-line tool receipts, telemetry). Whole-file dumps are dropped.
+2. **Predict** remaining tokens (with a 20th/80th percentile band) and remaining steps.
+3. **Convert** to seconds using generation and tool speed measured from the session, blended with per-model priors so new models work without retraining.
 
 ## Results
 
-Full held-out test benchmark (**5,104** examples across **111** sessions; `models/results.json`):
+Held-out split: 5,104 examples from 111 sessions, split by session.
 
-| Model | Token MAE | Step MAE | Converted ETA MAE (s) | Median ETA Err (s) | ms / est |
-|---|---|---|---|---|---|
-| Always typical median | 4,379.4 | 6.57 | 102.0s | 27.3s | 0.0 |
-| Stats only (XGBoost) | 4,056.3 | 5.86 | 93.7s | 24.8s | 0.0 |
-| Direct seconds ablation | — | — | 91.3s | 25.1s | 0.0 |
-| lynxpace-1 lite (XGBoost + `bge`) | **4,027.7** | **5.74** | 93.1s | **23.8s** | 50.4 |
-| lynxpace-1 flash | 4,512.7 | 8.15 | 107.9s | 25.0s | 1,231.6* |
-| lynxpace-1 pro (Epoch 2) | 4,072.6 | 6.57 | 96.7s | 27.4s | 1,263.0* |
+| Model | Token MAE | Step MAE | ETA MAE (s) | ETA median (s) |
+|---|---|---|---|---|
+| Always typical median | 4,379.4 | 6.57 | 102.0 | 27.3 |
+| Stats only (XGBoost) | 4,056.3 | 5.86 | 93.7 | 24.8 |
+| Direct-seconds ablation | n/a | n/a | 91.3 | 25.1 |
+| **lynxhorizon-1 lite** | **4,027.7** | **5.74** | 93.1 | **23.8** |
+| lynxhorizon-1 flash (RWKV-7 0.4B) | 4,512.7 | 8.15 | 107.9 | 25.0 |
+| lynxhorizon-1 pro (RWKV-7 1.5B) | 4,072.6 | 6.57 | 96.7 | 27.4 |
 
-<sub>\*GPU sharded inference (`--device cuda`). In `early`-stage turns (`n=1,516`), `lynxpace-1 pro` leads all models (`6,454.0` token MAE / `148.9s` vs `lynxpace-1 lite` `6,999.9` / `157.7s`).</sub>
+Pro is the best model on `early`-stage turns (6,454 vs 6,999.9 token MAE for lite). The direct-seconds ablation has a slightly lower mean ETA error than lite; the whitepaper explains why work-then-convert is still the design. All numbers, stage breakdowns, the frontier comparison, and caveats are in the [technical report](docs/whitepaper.md).
 
-<!-- BENCH:START -->
-### 100-row benchmark: local tiers versus frontier CLIs
+## Models
 
-| Model | n | Token MAE | ETA MAE (s) | ETA median (s) | FLOPs / query | Harness |
-|---|---|---|---|---|---|---|
-| typical | 100 | 4,125 | 107.1 | 26.7 | ~0 (lookup) | local |
-| stats | 100 | 3,863 | 101.3 | 25.9 | ~0 (lookup) | local |
-| lynxpace-1 lite | 100 | 3,699 | 97.4 | 23.0 | 1.0e10 | local |
-| lynxpace-1 flash | 100 | 4,220 | 105.0 | 20.2 | 2.7e11 | local |
-| lynxpace-1 pro ep1 | 100 | 3,461 | 97.5 | 19.8 | 1.0e12 | local |
-| lynxpace-1 pro ep2 | 100 | 4,114 | 109.9 | 33.6 | 1.0e12 | local |
-| deepseek-v4.1-flash | 100 | 3,370 | 97.4 | 27.1 | 1.4e13 | opencode (headless) |
-| kimi-k3.1-pro | 100 | 3,440 | 99.6 | 27.3 | 2.9e14 | opencode (headless) |
-| gpt-6-luna | 100 | 3,842 | 100.2 | 25.8 | 8.3e12 to 3.1e13 | opencode (headless) |
-| claude-sonnet-5.5 | 100 | 3,407 | 94.5 | 22.7 | 2.3e13 to 7.8e13 | Claude Code |
-| claude-opus-5.5* | 27 | 3,981 | 81.5 | 23.1 | 1.0e14 to 3.0e14 | Claude Code |
+| Model | Derived from | Weights |
+|---|---|---|
+| lynxhorizon-1 lite | `BAAI/bge-small-en-v1.5` embeddings + XGBoost (dual-head, 20/80 quantile) | `models/lite.json`, included |
+| lynxhorizon-1 flash | RWKV-7 `rwkv7-g1d-0.4b` (BlinkDL), LoRA via RWKV-PEFT | not released |
+| lynxhorizon-1 pro | RWKV-7 `rwkv7-g1n-1.5b` (BlinkDL), LoRA via RWKV-PEFT | not released |
 
-![Inference-compute Pareto frontier: FLOPs per query versus ETA error.](docs/figures/1_pareto_compute_frontier.png)
+The flash and pro weights were fine-tuned on data that includes private session logs, so I'm not releasing them. The training and scoring code is in `rwkv_eta/`.
 
-![lynxpace-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary.](docs/figures/2_lynxpace_pro_loss_curve.png)
+## Quickstart
 
-![Mean token error by turn stage for the local models and the frontier CLIs.](docs/figures/3_error_by_turn_stage.png)
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python predict.py examples/sample_session.jsonl
+```
 
-![lynxpace-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage.](docs/figures/4_error_cdf_coverage.png)
+The first run downloads the `bge-small` embedder. Point it at your own sessions:
 
-<sub>Frontier numbers use each vendor's official harness (Claude Code for Claude; opencode headless for the open and Luna models) on the same 100-row seed-1 slice. claude-opus-5.5 is a partial run (n=27, cold_start and early rows only) and is excluded from the frontier line. gemini-4-neon is pending. FLOPs = 2 x N_active x (T_in + T_out) with T_in = 312 uncached trace tokens and T_out = measured output + thinking tokens; closed-model active parameters are estimates (Luna 8-30B, Sonnet 30-100B, Opus 100-300B), shown as ranges. * = partial run.</sub>
-<!-- BENCH:END -->
+```bash
+python predict.py path/to/session.jsonl                 # one-shot JSON
+python predict.py path/to/session.jsonl --watch         # JSON line on every file change
+python predict.py --serve --mode lite                   # stdin: session path, stdout: JSON line
+```
 
-## Usage
+Retraining, the Colab RWKV recipe, and scoring are in [GUIDE.md](GUIDE.md). Tests: `pytest`.
 
-See [GUIDE.md](GUIDE.md) for the full dataset, lynxpace-1 lite training, Colab `0.4B`/`1.5B` training + GPU scoring, and `--watch` / `--serve` daemon instructions.
+## Data and reproducibility
+
+The public part of the training data comes from three Hugging Face trace datasets: [`trace-commons/agent-traces`](https://huggingface.co/datasets/trace-commons/agent-traces) (CC-BY-4.0), [`AlinCiocan/fable-5-claude-code-traces`](https://huggingface.co/datasets/AlinCiocan/fable-5-claude-code-traces) (CC-BY-4.0), and [`armand0e/claude-fable-5-claude-code`](https://huggingface.co/datasets/armand0e/claude-fable-5-claude-code) (MIT). `scripts/get_data.py` downloads them.
+
+About 88% of training examples and 77% of test examples come from my own Claude Code, OpenCode, and Antigravity logs, which are not published. The headline numbers therefore measure how well the models predict one developer's sessions, and the full split cannot be rebuilt from this repo. The pipeline is identical for public data, and the sample session in `examples/` is a public trace.
+
+## Limitations
+
+- Offline ETA error uses static speed priors. The live countdown uses measured rates and smoothing, which behaves differently.
+- The 20/80 bands are under-covered: 44% of ETA outcomes and 55% of token outcomes land inside, against a 60% target.
+- Model speed and price priors are hand-curated approximations of public Artificial Analysis benchmarks, not a live feed.
+
+## Docs
+
+- [Technical report](docs/whitepaper.md) ([HTML](docs/whitepaper.html)): data pipeline, models, evaluation, limitations.
+- [GUIDE.md](GUIDE.md): dataset build, training, scoring, daemon modes.
+
+## License and credits
+
+MIT, see [LICENSE](LICENSE). Built on RWKV-7 by BlinkDL, [RWKV-PEFT](https://github.com/JL-er/RWKV-PEFT), XGBoost, FastEmbed, and BGE-small by BAAI. Public trace datasets are credited above.

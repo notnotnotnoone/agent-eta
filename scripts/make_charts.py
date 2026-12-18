@@ -21,8 +21,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 INK, MUTED, GRID, SURF = "#0b0b0b", "#52514e", "#e6e5e1", "#fcfcfb"
 # One colour per entity, fixed across every chart (never repainted by rank).
 COL = {
-    "typical": "#9a998f", "stats": "#6b6a63", "lynxpace-1 lite": "#2a78d6",
-    "lynxpace-1 flash": "#b3a9f0", "lynxpace-1 pro ep1": "#6250d6", "lynxpace-1 pro ep2": "#3d2fa0",
+    "typical": "#9a998f", "stats": "#6b6a63", "lynxhorizon-1 lite": "#2a78d6",
+    "lynxhorizon-1 flash": "#b3a9f0", "lynxhorizon-1 pro ep1": "#6250d6", "lynxhorizon-1 pro ep2": "#3d2fa0",
     "deepseek-v4.1-flash": "#1baf7a", "kimi-k3.1-pro": "#008300", "gpt-6-luna": "#e87ba4",
     "claude-sonnet-5.5": "#eb6834", "claude-opus-5.5": "#e34948",
 }
@@ -46,17 +46,17 @@ def load():
     loc = json.loads((D / "local_baselines_100.json").read_text(encoding="utf-8"))
     rw = json.loads((D / "rwkv_100.json").read_text(encoding="utf-8"))
     res = {k: loc[k] for k in ("typical", "stats")}
-    res["lynxpace-1 lite"] = loc["lite"]
-    res["lynxpace-1 flash"] = rw["rwkv-0.4b"]
-    res["lynxpace-1 pro ep1"] = rw["rwkv-1.5b-ep1"]
-    res["lynxpace-1 pro ep2"] = rw["rwkv-1.5b-ep2"]
+    res["lynxhorizon-1 lite"] = loc["lite"]
+    res["lynxhorizon-1 flash"] = rw["rwkv-0.4b"]
+    res["lynxhorizon-1 pro ep1"] = rw["rwkv-1.5b-ep1"]
+    res["lynxhorizon-1 pro ep2"] = rw["rwkv-1.5b-ep2"]
     for k, v in fr.items():
         res[k] = v
     return res
 
 
-LINEAGE = ("Model lineage: lynxpace-1 lite derived from BGE-small + XGBoost; lynxpace-1 flash from RWKV-7 0.4B; "
-           "lynxpace-1 pro from RWKV-7 1.5B.")
+LINEAGE = ("Model lineage: lynxhorizon-1 lite derived from BGE-small + XGBoost; lynxhorizon-1 flash from RWKV-7 0.4B; "
+           "lynxhorizon-1 pro from RWKV-7 1.5B.")
 
 
 def finish(fig, name, title, sub):
@@ -72,10 +72,10 @@ def finish(fig, name, title, sub):
 def flops_points(res):
     """(label, x_lo, x_hi, n) where x is FLOPs per query = 2*N_active*(T_in+T_out)."""
     pts = {}
-    pts["lynxpace-1 lite"] = (1e10, 1e10)  # BGE-small (~33M) + tiny trees: ~1e10, a rounding error
+    pts["lynxhorizon-1 lite"] = (1e10, 1e10)  # BGE-small (~33M) + tiny trees: ~1e10, a rounding error
     t_out_rwkv = 20
-    pts["lynxpace-1 flash"] = (2 * 0.4e9 * (T_IN + t_out_rwkv),) * 2
-    pts["lynxpace-1 pro ep1"] = pts["lynxpace-1 pro ep2"] = (2 * 1.5e9 * (T_IN + t_out_rwkv),) * 2
+    pts["lynxhorizon-1 flash"] = (2 * 0.4e9 * (T_IN + t_out_rwkv),) * 2
+    pts["lynxhorizon-1 pro ep1"] = pts["lynxhorizon-1 pro ep2"] = (2 * 1.5e9 * (T_IN + t_out_rwkv),) * 2
     out = lambda m: res[m]["avg_out_tokens"]  # measured output + thinking tokens per query
     pts["deepseek-v4.1-flash"] = ((2 * 8e9 * T_IN + 2 * 16e9 * out("deepseek-v4.1-flash")),) * 2
     pts["kimi-k3.1-pro"] = (2 * 104e9 * (T_IN + out("kimi-k3.1-pro")),) * 2
@@ -86,10 +86,10 @@ def flops_points(res):
 
 
 OFFS = {
-    ("median_err_s", "lynxpace-1 flash"): (-10, -4, "right"), ("median_err_s", "lynxpace-1 pro ep1"): (10, -14, "left"),
+    ("median_err_s", "lynxhorizon-1 flash"): (-10, -4, "right"), ("median_err_s", "lynxhorizon-1 pro ep1"): (10, -14, "left"),
     ("median_err_s", "claude-sonnet-5.5"): (-8, -20, "right"), ("median_err_s", "claude-opus-5.5"): (0, 14, "center"),
     ("median_err_s", "gpt-6-luna"): (0, -22, "center"), ("median_err_s", "deepseek-v4.1-flash"): (-8, 10, "right"),
-    ("mae_s", "lynxpace-1 flash"): (-10, 6, "right"), ("mae_s", "lynxpace-1 pro ep1"): (0, 12, "center"),
+    ("mae_s", "lynxhorizon-1 flash"): (-10, 6, "right"), ("mae_s", "lynxhorizon-1 pro ep1"): (0, 12, "center"),
     ("mae_s", "deepseek-v4.1-flash"): (-12, -20, "right"), ("mae_s", "claude-sonnet-5.5"): (0, -22, "center"),
     ("mae_s", "kimi-k3.1-pro"): (0, 12, "center"), ("mae_s", "gpt-6-luna"): (0, 12, "center"),
 }
@@ -138,11 +138,11 @@ def pareto(res):
     fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=8.5, bbox_to_anchor=(0.5, -0.06))
     fig.text(0.012, -0.13,
              "T_in = 312 uncached trace tokens; T_out = measured output + thinking tokens per query. Full harness prompts (11k OpenCode, 68k Claude Code) "
-             "are logged separately. Active params: lynxpace-1 lite ~1e10 FLOPs total; DeepSeek 8B in / 16B out; Kimi 104B; closed models are estimates "
+             "are logged separately. Active params: lynxhorizon-1 lite ~1e10 FLOPs total; DeepSeek 8B in / 16B out; Kimi 104B; closed models are estimates "
              "(Luna 8-30B, Sonnet 30-100B, Opus 100-300B). typical/stats are lookups (~0 FLOPs) and are omitted. gemini-4-neon pending.",
              fontsize=7.6, color=MUTED, wrap=True)
     finish(fig, "1_pareto_compute_frontier.png", "The inference-compute frontier",
-           "Accuracy vs FLOPs per query on the same 100-row stratified slice (seed 1). lynxpace-1 pro Ep1 and Ep2 are separate dots.")
+           "Accuracy vs FLOPs per query on the same 100-row stratified slice (seed 1). lynxhorizon-1 pro Ep1 and Ep2 are separate dots.")
 
 
 # --- 2. Loss curve --------------------------------------------------------------------------
@@ -152,11 +152,11 @@ def loss_curve():
     k = 60
     sm = np.convolve(loss, np.ones(k) / k, mode="valid")
     fig, ax = plt.subplots(figsize=(10, 4.8))
-    ax.plot(steps, loss, color=COL["lynxpace-1 pro ep1"], lw=0.6, alpha=0.25, label="per-step loss")
-    ax.plot(steps[k - 1:], sm, color=COL["lynxpace-1 pro ep1"], lw=2.2, label=f"{k}-step rolling mean")
+    ax.plot(steps, loss, color=COL["lynxhorizon-1 pro ep1"], lw=0.6, alpha=0.25, label="per-step loss")
+    ax.plot(steps[k - 1:], sm, color=COL["lynxhorizon-1 pro ep1"], lw=2.2, label=f"{k}-step rolling mean")
     ax.axvline(EPOCH_STEP, color=INK, lw=1.2, ls=(0, (5, 3)))
     ax.text(EPOCH_STEP + 60, 3.2, "Epoch 1 → Epoch 2", fontsize=9, color=INK, va="top")
-    ax.scatter([0, len(loss) - 1], [loss[0], loss[-1]], color=COL["lynxpace-1 pro ep2"], zorder=5, s=40)
+    ax.scatter([0, len(loss) - 1], [loss[0], loss[-1]], color=COL["lynxhorizon-1 pro ep2"], zorder=5, s=40)
     ax.annotate(f"{loss[0]:.3f}", (0, loss[0]), xytext=(8, -4), textcoords="offset points", fontsize=9)
     ax.annotate(f"{loss[-1]:.3f}", (len(loss) - 1, loss[-1]), xytext=(-8, 14), textcoords="offset points",
                 fontsize=9, ha="right")
@@ -168,13 +168,13 @@ def loss_curve():
     ax.set_yticks([0.1, 0.2, 0.5, 1, 2, 5])
     ax.set_yticklabels(["0.1", "0.2", "0.5", "1", "2", "5"])
     ax.legend(loc="upper right", fontsize=9)
-    finish(fig, "2_lynxpace_pro_loss_curve.png", "lynxpace-1 pro training loss",
+    finish(fig, "2_lynxhorizon_pro_loss_curve.png", "lynxhorizon-1 pro training loss",
            f"{N_TRAIN_STEPS:,} steps over 2 epochs; loss falls from ~3.2 to ~0.14. Dashed line marks the epoch boundary.")
 
 
 # --- 3. Error by stage ----------------------------------------------------------------------
 def by_stage(res):
-    groups = [("Open and local models", ["typical", "stats", "lynxpace-1 lite", "lynxpace-1 flash", "lynxpace-1 pro ep1", "lynxpace-1 pro ep2"]),
+    groups = [("Open and local models", ["typical", "stats", "lynxhorizon-1 lite", "lynxhorizon-1 flash", "lynxhorizon-1 pro ep1", "lynxhorizon-1 pro ep2"]),
               ("Frontier CLIs (official harnesses)", ["deepseek-v4.1-flash", "kimi-k3.1-pro", "gpt-6-luna",
                                                       "claude-sonnet-5.5", "claude-opus-5.5"])]
     fig, axes = plt.subplots(1, 2, figsize=(15, 5.4), sharey=True, gridspec_kw={"width_ratios": [6, 5]})
@@ -188,14 +188,14 @@ def by_stage(res):
                    edgecolor=SURF if not partial else INK, linewidth=0.6,
                    label=m + (f" (n={res[m]['n']})" if partial else ""))
         ax.set_xticks(range(len(STAGES)))
-        ax.set_xticklabels([f"{s}\n(n={res['lynxpace-1 lite']['by_stage'][s]['count']})" for s in STAGES])
+        ax.set_xticklabels([f"{s}\n(n={res['lynxhorizon-1 lite']['by_stage'][s]['count']})" for s in STAGES])
         ax.set_title(title, fontsize=11)
         ax.legend(fontsize=8.2, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.16))
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("Mean absolute token error  (lower is better)")
     # Call out the early-turn win.
-    e1 = res["lynxpace-1 pro ep1"]["by_stage"]["early"]["mae_tokens"]
-    axes[0].annotate("lynxpace-1 pro ep1 leads\nthe local models on early turns", (1 - 0.4 + 0.8 / 6 * 4.5, e1),
+    e1 = res["lynxhorizon-1 pro ep1"]["by_stage"]["early"]["mae_tokens"]
+    axes[0].annotate("lynxhorizon-1 pro ep1 leads\nthe local models on early turns", (1 - 0.4 + 0.8 / 6 * 4.5, e1),
                      xytext=(1.45, 5600), fontsize=8.5, color=INK, ha="center",
                      arrowprops=dict(arrowstyle="-", color=MUTED, lw=1))
     axes[1].text(0.5, -0.36, "Opus hatched = partial run (cold_start + early rows only)", transform=axes[1].transAxes,
@@ -210,12 +210,12 @@ def cdf_cov():
     e = np.sort(np.array(c["errs_s"]))
     y = np.arange(1, len(e) + 1) / len(e)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5), gridspec_kw={"width_ratios": [2.2, 1]})
-    a1.plot(np.maximum(e, 0.1), y * 100, color=COL["lynxpace-1 lite"], lw=2.4)
+    a1.plot(np.maximum(e, 0.1), y * 100, color=COL["lynxhorizon-1 lite"], lw=2.4)
     for q, lab in ((50, "p50"), (75, "p75"), (90, "p90")):
         v = float(np.percentile(e, q))
         a1.plot([0.1, v], [q, q], color=MUTED, lw=0.9, ls=":")
         a1.plot([v, v], [0, q], color=MUTED, lw=0.9, ls=":")
-        a1.scatter([v], [q], color=COL["lynxpace-1 lite"], s=45, zorder=5)
+        a1.scatter([v], [q], color=COL["lynxhorizon-1 lite"], s=45, zorder=5)
         a1.annotate(f"{lab}: {v:.1f}s", (v, q), xytext=(-8, -16) if q == 75 else (8, -14), ha="right" if q == 75 else "left", textcoords="offset points", fontsize=9)
     a1.axvline(float(e.mean()), color=COL["claude-opus-5.5"], lw=1.2, ls=(0, (5, 3)))
     a1.text(float(e.mean()) * 1.08, 30, f"mean {e.mean():.1f}s\n(dragged right by the tail)", fontsize=8.5,
@@ -225,11 +225,11 @@ def cdf_cov():
     a1.set_ylim(0, 100)
     a1.set_xlabel("Absolute ETA error (s, log scale)")
     a1.set_ylabel("% of ticks with error ≤ x")
-    a1.set_title("Error CDF: lynxpace-1 lite, 5,104 held-out ticks", fontsize=11)
+    a1.set_title("Error CDF: lynxhorizon-1 lite, 5,104 held-out ticks", fontsize=11)
 
     labels = ["ETA band\n[low, high] s", "Token band\n[low, high] tokens"]
     obs = [c["eta_band_coverage"] * 100, c["tok_band_coverage"] * 100]
-    cols = [COL["lynxpace-1 lite"], COL["lynxpace-1 pro ep1"]]
+    cols = [COL["lynxhorizon-1 lite"], COL["lynxhorizon-1 pro ep1"]]
     a2.bar(labels, obs, 0.55, color=cols)
     a2.axhline(60, color=INK, lw=1.2, ls=(0, (5, 3)))
     a2.text(-0.45, 61.5, "60% nominal", fontsize=8.5, ha="left")
@@ -239,7 +239,7 @@ def cdf_cov():
     a2.set_ylabel("% of real outcomes inside the band")
     a2.set_title("Interval coverage", fontsize=11)
     a2.grid(axis="x", visible=False)
-    finish(fig, "4_error_cdf_coverage.png", "lynxpace-1 lite: error tail and calibration",
+    finish(fig, "4_error_cdf_coverage.png", "lynxhorizon-1 lite: error tail and calibration",
            "Half of all ticks land within 24s; the 93s mean comes from a few long debugging spirals. Bands are under-covered vs the 60% target.")
 
 

@@ -1,8 +1,8 @@
-# lynxpace-1: Estimating Remaining Work in Live Coding-Agent Sessions
+# lynxhorizon-1: Estimating Remaining Work in Live Coding-Agent Sessions
 
 **Daniel** · December 2026
 
-*Technical report (draft v0.1). lynxpace-1 flash and pro are scored in Section 7.*
+*Technical report (draft v0.1). lynxhorizon-1 flash and pro are scored in Section 7.*
 
 ---
 
@@ -12,16 +12,16 @@ Coding agents such as Claude Code, Codex CLI, OpenCode, and Antigravity regularl
 
 **agent-eta** is a local, model-agnostic predictor for the live remaining work of a coding-agent turn. It reads the session log a harness is already writing, compresses what has happened so far, and predicts three quantities: remaining output tokens, remaining tool steps, and—through a separate live-speed layer—remaining seconds, an uncertainty band, and an estimated output-token cost. It exposes everything as a small JSON object over a one-shot command, a file watcher, or a stdin/stdout daemon.
 
-The project ships two model tiers:
+The project consists of:
 
 | Tier | What it is | Status |
 |---|---|---|
-| **lynxpace-1 lite** | Classical CPU baseline: `bge-small-en-v1.5` summary embeddings + 15 telemetry/model-prior features → dual-head & 20th/80th quantile XGBoost | Trained and evaluated on the full held-out test set |
-| **lynxpace-1 flash / pro** | Derived from RWKV-7 (`x070`): fine-tuned linear-RNN models at 0.4B (flash) and 1.5B (pro) parameters, emitting a structured JSON forecast | Fine-tuned and scored (Section 7); final checkpoint not selected |
+| **lynxhorizon-1 lite** | Classical CPU baseline: `bge-small-en-v1.5` summary embeddings + 15 telemetry/model-prior features → dual-head & 20th/80th quantile XGBoost | Trained and evaluated on the full held-out test set |
+| **lynxhorizon-1 flash / pro** | Derived from RWKV-7 (`x070`): fine-tuned linear-RNN models at 0.4B (flash) and 1.5B (pro) parameters, emitting a structured JSON forecast | Fine-tuned and scored (Section 7); final checkpoint not selected |
 | **Runtime** | `predict.py` one-shot / `--watch` / `--serve`, live rate conversion, smoothing, JSON contract | Working |
-| **Target client** | Lynxspace | Integration contract in [`pitch.html`](pitch.html) |
+| **Target client** | Lynxspace | Integration contract in Section 6.3 |
 
-**Model lineage.** `lynxpace-1 lite` is derived from `BAAI/bge-small-en-v1.5` (embeddings) + XGBoost. `lynxpace-1 flash` is derived from RWKV-7 `rwkv7-g1d-0.4b` and `lynxpace-1 pro` from RWKV-7 `rwkv7-g1n-1.5b` (BlinkDL), both fine-tuned with RWKV-PEFT LoRA.
+**Model lineage.** `lynxhorizon-1 lite` is derived from `BAAI/bge-small-en-v1.5` (embeddings) + XGBoost. `lynxhorizon-1 flash` is derived from RWKV-7 `rwkv7-g1d-0.4b` and `lynxhorizon-1 pro` from RWKV-7 `rwkv7-g1n-1.5b` (BlinkDL), both fine-tuned with RWKV-PEFT LoRA.
 
 The central design decision is to **never train a model to predict wall-clock seconds directly**. Instead, models predict invariant properties of the task—remaining output tokens and remaining tool steps—and a runtime layer divides by speed measured from the live session. Wall-clock time changes with provider congestion, hardware, and retry policy; work remaining is intrinsic to the coding task.
 
@@ -69,7 +69,7 @@ flowchart LR
     A["Agent session log<br/>(JSONL / OpenCode SQLite)"] --> B["Parse to events<br/>eta/events.py"]
     B --> C["Cut into clean turns<br/>eta/turns.py"]
     C --> D["Sample points + compress<br/>eta/examples.py"]
-    D --> E["Work predictor<br/>lynxpace-1 lite or lynxpace-1 flash/pro"]
+    D --> E["Work predictor<br/>lynxhorizon-1 lite or lynxhorizon-1 flash/pro"]
     E --> F["Live rate conversion<br/>eta/speeds.py"]
     F --> G["JSON output<br/>predict.py"]
     G --> H["Lynxspace UI"]
@@ -79,7 +79,7 @@ flowchart LR
 1. **Ingest:** `parse_session` reads the harness-native log and normalizes it to timestamped events.
 2. **Turn segmentation:** `split_turns` cuts at human prompts and discards damaged or interrupted turns.
 3. **Compression:** `summary` produces a bounded textual state; `stats` produces numeric telemetry.
-4. **Work prediction:** lynxpace-1 lite or lynxpace-1 flash/pro predicts remaining tokens and steps (plus status/reason for flash/pro).
+4. **Work prediction:** lynxhorizon-1 lite or lynxhorizon-1 flash/pro predicts remaining tokens and steps (plus status/reason for flash/pro).
 5. **Rate conversion:** live generation and tool rates turn predicted work into seconds and an uncertainty band.
 6. **Serving:** `predict.py` emits one JSON object per update; a stateful `SessionTracker` smooths jitter and reports deltas.
 
@@ -141,7 +141,7 @@ Train/test splits are hashed **by whole session** (80/20), so no session ever ap
 
 The corpus combines three public trace datasets—[`trace-commons/agent-traces`](https://huggingface.co/datasets/trace-commons/agent-traces) (CC-BY-4.0), [`AlinCiocan/fable-5-claude-code-traces`](https://huggingface.co/datasets/AlinCiocan/fable-5-claude-code-traces) (CC-BY-4.0), and [`armand0e/claude-fable-5-claude-code`](https://huggingface.co/datasets/armand0e/claude-fable-5-claude-code) (MIT)—with the author's local Claude Code, OpenCode, and Antigravity logs. Local logs make up the majority of both splits; they are never committed, published, or included in any release artifact, and only aggregate statistics appear in this report.
 
-Target distributions in the training split are heavy-tailed: median 1,550 remaining tokens (10th percentile 124, 90th percentile 12,904), median 3 remaining tool steps (90th percentile 21), and median 32 seconds remaining (90th percentile 276 s). The test split is close: median 1,444 tokens and 34 seconds remaining.
+Target distributions in the training split are heavy-tailed: median 1,550 remaining tokens (10th percentile 124, 90th percentile 12,908), median 3 remaining tool steps (90th percentile 21), and median 32 seconds remaining (90th percentile 276 s). The test split is close: median 1,444 tokens and 34 seconds remaining.
 
 ---
 
@@ -149,17 +149,17 @@ Target distributions in the training split are heavy-tailed: median 1,550 remain
 
 ### 5.1 Baselines
 
-All baselines and lynxpace-1 lite share the same evaluation harness and are trained on `log1p(target)` with predictions inverted by `expm1` and floored at zero.
+All baselines and lynxhorizon-1 lite share the same evaluation harness and are trained on `log1p(target)` with predictions inverted by `expm1` and floored at zero.
 
 | Baseline | Description | What it tests |
 |---|---|---|
 | **Always typical median** | Predicts the training median for tokens, steps, and seconds | A sanity-floor for the table |
-| **Stats only (XGBoost)** | Same architecture as lynxpace-1 lite, but only the 15 telemetry/profile features | Whether the text summary adds signal at all |
-| **Direct-seconds ablation** | Same features as lynxpace-1 lite, but trained directly on seconds | Whether predicting work then converting beats predicting time |
+| **Stats only (XGBoost)** | Same architecture as lynxhorizon-1 lite, but only the 15 telemetry/profile features | Whether the text summary adds signal at all |
+| **Direct-seconds ablation** | Same features as lynxhorizon-1 lite, but trained directly on seconds | Whether predicting work then converting beats predicting time |
 
-### 5.2 lynxpace-1 lite: embeddings plus structured telemetry
+### 5.2 lynxhorizon-1 lite: embeddings plus structured telemetry
 
-lynxpace-1 lite embeds the compressed summary with `BAAI/bge-small-en-v1.5` (384 dimensions; `jinaai/jina-embeddings-v2-small-en`, 512 dimensions, is selectable). For BGE, summaries longer than 1,850 characters are windowed to the first 850 and last 950 characters separated by an ellipsis so both the opening prompt and the latest state stay inside the model's 512-token limit. The embedding is concatenated with the 15 scalar features and fed to four gradient-boosted trees:
+lynxhorizon-1 lite embeds the compressed summary with `BAAI/bge-small-en-v1.5` (384 dimensions; `jinaai/jina-embeddings-v2-small-en`, 512 dimensions, is selectable). For BGE, summaries longer than 1,850 characters are windowed to the first 850 and last 950 characters separated by an ellipsis so both the opening prompt and the latest state stay inside the model's 512-token limit. The embedding is concatenated with the 15 scalar features and fed to four gradient-boosted trees:
 
 | Booster | Objective | Rounds | Output |
 |---|---|---|---|
@@ -168,11 +168,11 @@ lynxpace-1 lite embeds the compressed summary with `BAAI/bge-small-en-v1.5` (384
 | `tok_high` | `reg:quantileerror`, α = 0.80 | 250 | 80th-percentile token bound |
 | `steps_mid` | `reg:absoluteerror` | 350 | Remaining tool steps |
 
-Shared tree settings: `max_depth=5`, `eta=0.03`, `subsample=0.8`, `colsample_bytree=0.5`, `min_child_weight=8`, `seed=0`. Bounds are clamped so `low ≤ mid ≤ high`. The model and its embedding configuration are serialized to a single JSON file (`models/lite.json`); embedding vectors are cached on disk by SHA-256 of the model ID plus prepared text. In production, lynxpace-1 lite runs on a laptop CPU and keeps the embedder hot in memory.
+Shared tree settings: `max_depth=5`, `eta=0.03`, `subsample=0.8`, `colsample_bytree=0.5`, `min_child_weight=8`, `seed=0`. Bounds are clamped so `low ≤ mid ≤ high`. The model and its embedding configuration are serialized to a single JSON file (`models/lite.json`); embedding vectors are cached on disk by SHA-256 of the model ID plus prepared text. In production, lynxhorizon-1 lite runs on a laptop CPU and keeps the embedder hot in memory.
 
-### 5.3 lynxpace-1 flash and pro: fine-tuning RWKV-7
+### 5.3 lynxhorizon-1 flash and pro: fine-tuning RWKV-7
 
-**lynxpace-1 flash and pro** are the neural tier: two models derived from **RWKV-7 (`x070`)** and fine-tuned as linear-attention forecasters that read the same compressed summary and generate a short structured forecast instead of a single scalar:
+**lynxhorizon-1 flash and pro** are the neural tier: two models derived from **RWKV-7 (`x070`)** and fine-tuned as linear-attention forecasters that read the same compressed summary and generate a short structured forecast instead of a single scalar:
 
 ```json
 {"status":"editing","reason":"editing auth.ts, checks pending","tokens":2400,"steps":5}
@@ -184,8 +184,8 @@ RWKV-7 folds the sequence into a fixed-size recurrent state, so sustained pollin
 
 | Model | Base checkpoint | Layers | Embedding dim | Context | Vocab |
 |---|---|---|---|---|---|
-| lynxpace-1 flash | `rwkv7-g1d-0.4b` | 24 | 1,024 | 4,096 | 65,536 |
-| lynxpace-1 pro | `rwkv7-g1n-1.5b` | 24 | 2,048 | 8,192 | 65,536 |
+| lynxhorizon-1 flash | `rwkv7-g1d-0.4b` | 24 | 1,024 | 4,096 | 65,536 |
+| lynxhorizon-1 pro | `rwkv7-g1n-1.5b` | 24 | 2,048 | 8,192 | 65,536 |
 
 #### Supervised fine-tuning data
 
@@ -198,8 +198,8 @@ RWKV-7 folds the sequence into a fixed-size recurrent state, so sustained pollin
 | Adapter | RWKV-PEFT Rank-16 LoRA (`r=16`, `lora_alpha=64`, `lora_dropout=0.05`) |
 | Precision | `bf16` |
 | Parallelism | DeepSpeed Stage 1, 1 GPU, gradient checkpointing |
-| Learning rate | `3e-5` → `5e-6` |
-| Epochs | 3 (default), one checkpoint saved per epoch |
+| Learning rate | `1e-4` → `1e-5`, cosine schedule, 30 warm-up steps (`train.sh` defaults) |
+| Epochs | 3 (script default), one checkpoint saved per epoch; the scored 1.5B run covers 2 epochs |
 | Micro-batch | 8 (0.4B) / 4 (1.5B) |
 | Hardware | Google Colab L4 / A100 via `rwkv_eta/train.sh` |
 | Weight export | Adapters automatically merged into standalone `.pth` files with `merge/merge_lora.py` |
@@ -208,7 +208,7 @@ RWKV-7 folds the sequence into a fixed-size recurrent state, so sustained pollin
 
 `rwkv_eta/model.py` wraps the summary in the SFT prompt template and decodes greedily (temperature 1.0, top-k 1), stopping at `}` or a newline after at most 44 tokens. The parser first accepts complete JSON, then recovers from truncated JSON with regexes for `tokens`, `steps`, `status`, and `reason`, and finally accepts the legacy `status | N` pipe format. Anything still unreadable is replaced by the median fallback payload; `rwkv_eta/score.py` reports the unreadable share alongside metrics.
 
-> **Status (December 2026):** lynxpace-1 flash and pro checkpoints have been scored (Section 7). The final checkpoint is not selected yet: epoch 1 and epoch 2 of pro are both reported. `rwkv_eta/score.py` scores a merged checkpoint on the same `data/test.jsonl` split and appends its row to `models/results.json`.
+> **Status (December 2026):** lynxhorizon-1 flash and pro checkpoints have been scored (Section 7). The final checkpoint is not selected yet: epoch 1 and epoch 2 of pro are both reported. `rwkv_eta/score.py` scores a merged checkpoint on the same `data/test.jsonl` split and appends its row to `models/results.json`.
 
 ---
 
@@ -231,7 +231,7 @@ python predict.py --serve --mode lite                    # stdin: session path -
 - **Completed or interrupted turns:** the runtime emits a zeroed payload (`status: "done"`, `reason: "turn complete"`).
 - **Smoothing:** `SessionTracker` resets on a new turn. For small raw-ETA changes (`|Δ| < 15 s`) it applies a `0.45` new / `0.55` previous EMA. For larger jumps it snaps harder (`0.7` new / `0.3` previous) and reports the raw jump in `delta_seconds`, so the UI can show a delta pill instead of hiding a genuine scope change.
 - **Uncertainty band:** when quantile token predictions exist, the band converts the 20th/80th token quantiles with `0.7×`/`1.3×` steps; otherwise it falls back to stage spreads (`cold_start` 0.50–1.85, `early` 0.65–1.55, `mid` 0.75–1.35, `late` 0.85–1.20). The band always encloses the point estimate.
-- **Status and reason:** rule-based `diagnose()` labels come only from events seen so far (`starting`, `reading`, `editing`, `verifying`, `tests failing`, `fixing errors`, `delegating`, `wrapping_up`, `working`). For lynxpace-1, generated labels can take precedence.
+- **Status and reason:** rule-based `diagnose()` labels come only from events seen so far (`starting`, `reading`, `editing`, `verifying`, `tests failing`, `fixing errors`, `delegating`, `wrapping_up`, `working`). For lynxhorizon-1, generated labels can take precedence.
 - **Error handling:** malformed or incomplete trailing lines are skipped during parsing; runtime exceptions surface as a plain error message (CLI exit code 1) or a JSON `{"error": ...}` line in watch/serve modes.
 
 ### 6.3 JSON contract
@@ -254,7 +254,7 @@ python predict.py --serve --mode lite                    # stdin: session path -
 
 An optional `speed_note` compares a slow model against a 130 tok/s fast-tier reference when the ratio is at least 1.3×. Finished turns omit the live-rate fields and return `eta_seconds: 0` with an `[0, 0]` band.
 
-Lynxspace consumes this contract through an `EtaProvider` adapter (mock provider during development, subprocess provider against `--serve` once weights are attached); the full integration rules live in [`pitch.html`](pitch.html).
+Lynxspace consumes this contract through an `EtaProvider` adapter (mock provider during development, subprocess provider against `--serve` once weights are attached); the JSON contract above is the full integration surface.
 
 ---
 
@@ -262,20 +262,22 @@ Lynxspace consumes this contract through an `EtaProvider` adapter (mock provider
 
 ### 7.1 Protocol
 
-Models are scored on the held-out `data/test.jsonl` split: **5,104 examples from 111 sessions** never seen during training. Reported metrics are mean absolute error (MAE) and median absolute error for remaining tokens, remaining steps, and converted ETA seconds, plus the same breakdown for `cold_start`, `early`, `mid`, and `late`. To convert predicted tokens and steps into seconds for this offline table, evaluation uses each example's model throughput prior and a default 2.5 s tool wait—not live measured rates—so the table isolates work-prediction quality. Latency is measured in milliseconds per estimate on the test machine; lynxpace-1 lite's figure includes embedding the summary without a cache.
+Models are scored on the held-out `data/test.jsonl` split: **5,104 examples from 111 sessions** never seen during training. Reported metrics are mean absolute error (MAE) and median absolute error for remaining tokens, remaining steps, and converted ETA seconds, plus the same breakdown for `cold_start`, `early`, `mid`, and `late`. To convert predicted tokens and steps into seconds for this offline table, evaluation uses each example's model throughput prior and a default 2.5 s tool wait—not live measured rates—so the table isolates work-prediction quality. Latency is measured in milliseconds per estimate on the test machine; lynxhorizon-1 lite's figure includes embedding the summary without a cache.
 
 ### 7.2 Main results
 
-The first table is the full held-out split (5,104 examples, 111 sessions). lynxpace-1 lite is derived from BGE-small + XGBoost; lynxpace-1 flash from RWKV-7 0.4B; lynxpace-1 pro from RWKV-7 1.5B.
+The first table is the full held-out split (5,104 examples, 111 sessions). lynxhorizon-1 lite is derived from BGE-small + XGBoost; lynxhorizon-1 flash from RWKV-7 0.4B; lynxhorizon-1 pro from RWKV-7 1.5B.
 
 | Model | Token MAE | Step MAE | ETA MAE (s) | ETA median (s) | ms / est |
 |---|---|---|---|---|---|
 | Always typical median | 4,379.4 | 6.57 | 102.0 | 27.3 | 0.0 |
 | Stats only (XGBoost) | 4,056.3 | 5.86 | 93.7 | 24.8 | 0.0 |
 | Direct-seconds ablation | — | — | 91.3 | 25.1 | 0.0 |
-| lynxpace-1 lite | 4,027.7 | 5.74 | 93.1 | 23.8 | 50.4 |
-| lynxpace-1 flash | 4,512.7 | 8.15 | 107.9 | 25.0 | 1,231.6 |
-| lynxpace-1 pro (epoch 2) | 4,072.6 | 6.57 | 96.7 | 27.4 | 1,263.0 |
+| lynxhorizon-1 lite | 4,027.7 | 5.74 | 93.1 | 23.8 | 50.4 |
+| lynxhorizon-1 flash | 4,512.7 | 8.15 | 107.9 | 25.0 | 1,231.6 |
+| lynxhorizon-1 pro (epoch 2) | 4,072.6 | 6.57 | 96.7 | 27.4 | 1,263.0 |
+
+<sub>ms / est for flash and pro was measured with GPU inference (`--device cuda`); lite and the baselines ran on CPU.</sub>
 
 **100-row benchmark:** local tiers versus frontier CLIs
 
@@ -283,21 +285,21 @@ The first table is the full held-out split (5,104 examples, 111 sessions). lynxp
 |---|---|---|---|---|---|---|
 | typical | 100 | 4,125 | 107.1 | 26.7 | ~0 (lookup) | local |
 | stats | 100 | 3,863 | 101.3 | 25.9 | ~0 (lookup) | local |
-| lynxpace-1 lite | 100 | 3,699 | 97.4 | 23.0 | 1.0e10 | local |
-| lynxpace-1 flash | 100 | 4,220 | 105.0 | 20.2 | 2.7e11 | local |
-| lynxpace-1 pro ep1 | 100 | 3,461 | 97.5 | 19.8 | 1.0e12 | local |
-| lynxpace-1 pro ep2 | 100 | 4,114 | 109.9 | 33.6 | 1.0e12 | local |
+| lynxhorizon-1 lite | 100 | 3,699 | 97.4 | 23.0 | 1.0e10 | local |
+| lynxhorizon-1 flash | 100 | 4,220 | 105.0 | 20.2 | 2.7e11 | local |
+| lynxhorizon-1 pro ep1 | 100 | 3,461 | 97.5 | 19.8 | 1.0e12 | local |
+| lynxhorizon-1 pro ep2 | 100 | 4,114 | 109.9 | 33.6 | 1.0e12 | local |
 | deepseek-v4.1-flash | 100 | 3,370 | 97.4 | 27.1 | 1.4e13 | opencode (headless) |
 | kimi-k3.1-pro | 100 | 3,440 | 99.6 | 27.3 | 2.9e14 | opencode (headless) |
 | gpt-6-luna | 100 | 3,842 | 100.2 | 25.8 | 8.3e12 to 3.1e13 | opencode (headless) |
 | claude-sonnet-5.5 | 100 | 3,407 | 94.5 | 22.7 | 2.3e13 to 7.8e13 | Claude Code |
 | claude-opus-5.5* | 27 | 3,981 | 81.5 | 23.1 | 1.0e14 to 3.0e14 | Claude Code |
 
-![Inference-compute Pareto frontier: FLOPs per query versus ETA error.](figures/1_pareto_compute_frontier.png)
+![Inference-compute Pareto frontier: FLOPs per query versus median and mean ETA error.](figures/1_pareto_compute_frontier.png)
 
 <sub>Frontier numbers use each vendor's official harness (Claude Code for Claude; opencode headless for the open and Luna models) on the same 100-row seed-1 slice. claude-opus-5.5 is a partial run (n=27, cold_start and early rows only) and is excluded from the frontier line. gemini-4-neon is pending. FLOPs = 2 x N_active x (T_in + T_out) with T_in = 312 uncached trace tokens and T_out = measured output + thinking tokens; closed-model active parameters are estimates (Luna 8-30B, Sonnet 30-100B, Opus 100-300B), shown as ranges. * = partial run.</sub>
 
-![lynxpace-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary.](figures/2_lynxpace_pro_loss_curve.png)
+![lynxhorizon-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary.](figures/2_lynxhorizon_pro_loss_curve.png)
 
 
 ### 7.3 Error by turn stage
@@ -308,10 +310,10 @@ Token MAE by stage on the 100-row slice (15 cold_start, 30 early, 35 mid, 20 lat
 |---|---|---|---|---|
 | typical | 6,920 | 4,784 | 4,249 | 821 |
 | stats | 6,806 | 4,580 | 2,923 | 2,225 |
-| lynxpace-1 lite | 6,452 | 4,476 | 3,091 | 1,533 |
-| lynxpace-1 flash | 7,142 | 5,072 | 3,802 | 1,483 |
-| lynxpace-1 pro ep1 | 6,070 | 3,789 | 3,047 | 1,735 |
-| lynxpace-1 pro ep2 | 6,525 | 4,038 | 4,342 | 2,022 |
+| lynxhorizon-1 lite | 6,452 | 4,476 | 3,091 | 1,533 |
+| lynxhorizon-1 flash | 7,142 | 5,072 | 3,802 | 1,483 |
+| lynxhorizon-1 pro ep1 | 6,070 | 3,789 | 3,047 | 1,735 |
+| lynxhorizon-1 pro ep2 | 6,525 | 4,038 | 4,342 | 2,022 |
 | deepseek-v4.1-flash | 4,962 | 4,537 | 2,179 | 2,507 |
 | kimi-k3.1-pro | 5,275 | 4,110 | 3,242 | 1,407 |
 | gpt-6-luna | 7,292 | 4,868 | 3,223 | 801 |
@@ -323,24 +325,25 @@ Token MAE by stage on the 100-row slice (15 cold_start, 30 early, 35 mid, 20 lat
 
 ### 7.4 What the numbers say
 
-- On the full 5,104-example split lynxpace-1 lite has the lowest token and step error and the lowest median ETA error (23.8s). lynxpace-1 pro (epoch 2) is the best model on early turns (6,454 token MAE versus 6,999.9 for lite), and no tier beats the stats-only baseline by a wide margin.
-- On the 100-row stratified slice every model lands inside a narrow band: mean ETA error is 94.5s to 109.9s. At n=100 that spread is within noise, so the honest reading is that the frontier CLIs do not clearly beat a 1e10-FLOP model here. The clearest separation is lynxpace-1 pro epoch 1 (median 19.8s) versus epoch 2 (33.6s): epoch 2 is worse on this slice, so checkpoint selection matters.
-- Compute spans four orders of magnitude: about 1e10 FLOPs per query for lite, about 1e12 for pro, and 1e13 to 3e14 for the frontier models. Kimi's cost is dominated by its thinking tokens (1079 output plus thinking tokens per query). On the median-error frontier the non-dominated points are lite, flash and pro epoch 1.
+- On the full 5,104-example split lynxhorizon-1 lite has the lowest token and step error and the lowest median ETA error (23.8s). lynxhorizon-1 pro (epoch 2) is the best model on early turns (6,454 token MAE versus 6,999.9 for lite), and no tier beats the stats-only baseline by a wide margin.
+- On the 100-row stratified slice every model lands inside a narrow band: mean ETA error is 94.5s to 109.9s. At n=100 that spread is within noise, so the honest reading is that the frontier CLIs do not clearly beat a 1e10-FLOP model here. The clearest separation is lynxhorizon-1 pro epoch 1 (median 19.8s) versus epoch 2 (33.6s): epoch 2 is worse on this slice, so checkpoint selection matters.
+- Compute spans four orders of magnitude: about 1e10 FLOPs per query for lite, about 1e12 for pro, and 1e13 to 3e14 for the frontier models. Kimi's cost is dominated by its thinking tokens (1079 output plus thinking tokens per query). On the median-error panel of Figure 1 (the typical and stats lookups are not plotted) the non-dominated points are lite, flash and pro epoch 1; on the mean-error panel the frontier is lite, then claude-sonnet-5.5 (94.5s), a 2.9s gain that is within noise.
 - The error distribution is heavy-tailed: lite's p50 / p75 / p90 error is 23.81s / 74.27s / 226.88s, so the mean (93.1s) is driven by a few long debugging spirals. Its [low, high] bands cover only 44.1% (ETA) and 54.5% (tokens) of outcomes against a 60% target, so the bands are under-covered.
+- The direct-seconds ablation does not lose on this offline table: its mean ETA error is 91.3s versus 93.1s for lite (its median is 25.1s versus 23.8s). The work-then-convert design is chosen for transfer across models and live speeds, which a static-prior table cannot test, not because it wins here.
 
-![lynxpace-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage.](figures/4_error_cdf_coverage.png)
+![lynxhorizon-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage.](figures/4_error_cdf_coverage.png)
 
 
 ---
 
 ## 8. Limitations and next steps
 
-- **lynxpace-1 flash and pro are not finished.** Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2. The next step is to select by held-out error across more checkpoints.
+- **lynxhorizon-1 flash and pro are not finished.** Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2. The next step is to select by held-out error across more checkpoints.
 - **The corpus is mostly private logs.** The majority of train and test examples come from the author's local sessions, so external readers cannot reproduce the full split; only the public trace portions are independently obtainable. The local logs are never redistributed.
 - **Model DNA priors are approximate and early.** The offline profiles are hand-curated approximations inspired by public Artificial Analysis benchmarks, not synchronized figures. They will be refreshed for production use.
 - **Offline ETA error is not live countdown error.** The evaluation table converts work with static priors; the runtime uses live measured generation and tool rates plus smoothing, which should behave differently on real sessions.
 - **Cost is an output-token estimate.** `est_cost_usd` multiplies predicted remaining output tokens by a single output-price prior and ignores cache pricing, input tokens, and provider-specific billing.
-- **Labels and bands are heuristic.** `status`/`reason` are rule-based in lynxpace-1 lite, and quantile bands are uncalibrated coverage-wise; neither should be read as a probabilistic guarantee yet.
+- **Labels and bands are heuristic.** `status`/`reason` are rule-based in lynxhorizon-1 lite, and quantile bands are uncalibrated coverage-wise; neither should be read as a probabilistic guarantee yet.
 - **No claim beyond the measurement.** If a tier does not beat the stats-only baseline on the held-out split, the table says so; future work includes larger public trace collections, calibrated bands, and production checks on more harnesses.
 
 ---
@@ -353,10 +356,10 @@ Token MAE by stage on the 100-row slice (15 cold_start, 30 early, 35 mid, 20 lat
 # Data
 python scripts/build_dataset.py data/raw/trace-commons data/raw/alinciocan data/raw/armand0e --own
 
-# lynxpace-1 lite and baselines (CPU)
+# lynxhorizon-1 lite and baselines (CPU)
 python scripts/train.py
 
-# lynxpace-1 SFT data + training on Colab GPU
+# lynxhorizon-1 SFT data + training on Colab GPU
 python rwkv_eta/prepare.py
 bash rwkv_eta/train.sh data/rwkv 1.5b
 
@@ -367,7 +370,7 @@ python rwkv_eta/score.py --model models/rwkv-1.5b.pth --name rwkv-1.5b --device 
 python predict.py path/to/session.jsonl --mode lite
 ```
 
-Dependencies are listed in `requirements.txt` (Python 3.11, `numpy`, `xgboost`, `fastembed`, `huggingface_hub`, `pytest`); lynxpace-1 inference/training additionally needs `rwkv`, `torch`, and the RWKV-PEFT stack on a GPU.
+Dependencies are listed in `requirements.txt` (Python 3.11, `numpy`, `xgboost`, `fastembed`, `huggingface_hub`, `pytest`); lynxhorizon-1 inference/training additionally needs `rwkv`, `torch`, and the RWKV-PEFT stack on a GPU.
 
 ### 9.2 Code map
 
@@ -379,14 +382,14 @@ Dependencies are listed in `requirements.txt` (Python 3.11, `numpy`, `xgboost`, 
 | `eta/aa.py` | Offline model profiles, cost estimate, fast-tier speed comparison |
 | `eta/speeds.py` | Live rate measurement, work-to-seconds conversion, ETA bands, persisted priors |
 | `eta/status.py` | Rule-based status/reason diagnosis |
-| `eta/lite.py` | lynxpace-1 lite dual-head + quantile XGBoost model and embedding cache |
+| `eta/lite.py` | lynxhorizon-1 lite dual-head + quantile XGBoost model and embedding cache |
 | `eta/evaluate.py` | Token, step, second metrics overall and by stage |
 | `rwkv_eta/prepare.py` | Build SFT rows and median fallback payload |
 | `rwkv_eta/train.sh` | RWKV-PEFT LoRA training + auto-merge script |
 | `rwkv_eta/model.py` | RWKV-7 inference, prefix-state cache, JSON/partial parser, fallback |
 | `rwkv_eta/score.py` | Score a checkpoint on `data/test.jsonl` and append to `models/results.json` |
 | `predict.py` | CLI, watch/serve modes, smoothing tracker, JSON output |
-| `scripts/` | Dataset download/build, peek inspection, training driver |
+| `scripts/` | Dataset download/build, peek inspection, lite training, frontier scoring, charts, benchmark injection |
 
 ### 9.3 Credits
 

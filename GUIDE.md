@@ -23,7 +23,7 @@ To also pull the extra Tier-1 2026 Hugging Face repos (`armand0e-kimi`, `mucahit
 .venv\Scripts\python scripts\get_data.py --all
 ```
 
-## 2. Train lynxpace-1 lite (Laptop CPU, Cached Embeddings)
+## 2. Train lynxhorizon-1 lite (Laptop CPU, Cached Embeddings)
 
 ```powershell
 .venv\Scripts\python scripts\train.py

@@ -1,7 +1,7 @@
-"""Inject benchmark tables and figures into README, whitepaper (md+html) and pitch.html.
+"""Inject benchmark tables and figures into README and the whitepaper (md+html).
 
 python scripts/inject_benchmarks.py
-Run once after make_charts.py; README and pitch blocks are marker-delimited and re-runnable, whitepaper placeholders are filled once.
+Run once after make_charts.py; the README block is marker-delimited and re-runnable, whitepaper placeholders are filled once.
 """
 import json
 import sys
@@ -18,17 +18,17 @@ full = json.loads((ROOT / "models/results.json").read_text(encoding="utf-8"))
 
 FIGS = [
     ("1_pareto_compute_frontier.png", "Inference-compute Pareto frontier: FLOPs per query versus ETA error."),
-    ("2_lynxpace_pro_loss_curve.png", "lynxpace-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary."),
+    ("2_lynxhorizon_pro_loss_curve.png", "lynxhorizon-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary."),
     ("3_error_by_turn_stage.png", "Mean token error by turn stage for the local models and the frontier CLIs."),
-    ("4_error_cdf_coverage.png", "lynxpace-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage."),
+    ("4_error_cdf_coverage.png", "lynxhorizon-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage."),
 ]
 FIG = {f[0][0]: f for f in FIGS}
 HARNESS = {"deepseek-v4.1-flash": "opencode (headless)", "kimi-k3.1-pro": "opencode (headless)",
            "gpt-6-luna": "opencode (headless)", "claude-sonnet-5.5": "Claude Code", "claude-opus-5.5": "Claude Code"}
-ROWS = ["typical", "stats", "lynxpace-1 lite", "lynxpace-1 flash", "lynxpace-1 pro ep1", "lynxpace-1 pro ep2",
+ROWS = ["typical", "stats", "lynxhorizon-1 lite", "lynxhorizon-1 flash", "lynxhorizon-1 pro ep1", "lynxhorizon-1 pro ep2",
         "deepseek-v4.1-flash", "kimi-k3.1-pro", "gpt-6-luna", "claude-sonnet-5.5", "claude-opus-5.5"]
-LINEAGE = ("lynxpace-1 lite is derived from BGE-small + XGBoost; lynxpace-1 flash from RWKV-7 0.4B; "
-           "lynxpace-1 pro from RWKV-7 1.5B.")
+LINEAGE = ("lynxhorizon-1 lite is derived from BGE-small + XGBoost; lynxhorizon-1 flash from RWKV-7 0.4B; "
+           "lynxhorizon-1 pro from RWKV-7 1.5B.")
 
 
 def fl(m):
@@ -56,7 +56,7 @@ BENCH_HEAD = ["Model", "n", "Token MAE", "ETA MAE (s)", "ETA median (s)", "FLOPs
 FULL_HEAD = ["Model", "Token MAE", "Step MAE", "ETA MAE (s)", "ETA median (s)", "ms / est"]
 FULL_ROWS = [
     ("Always typical median", "typical"), ("Stats only (XGBoost)", "stats"), ("Direct-seconds ablation", "direct_sec"),
-    ("lynxpace-1 lite", "lite"), ("lynxpace-1 flash", "rwkv-0.4b"), ("lynxpace-1 pro (epoch 2)", "rwkv-1.5b"),
+    ("lynxhorizon-1 lite", "lite"), ("lynxhorizon-1 flash", "rwkv-0.4b"), ("lynxhorizon-1 pro (epoch 2)", "rwkv-1.5b"),
 ]
 
 
@@ -97,15 +97,15 @@ def html_table(head, rows):
 
 
 p = cdf["percentiles_s"]
-E1 = res["lynxpace-1 pro ep1"]
-E2 = res["lynxpace-1 pro ep2"]
+E1 = res["lynxhorizon-1 pro ep1"]
+E2 = res["lynxhorizon-1 pro ep2"]
 READING = [
-    f"On the full 5,104-example split lynxpace-1 lite has the lowest token and step error and the lowest median ETA error "
-    f"({full['lite']['median_err_s']}s). lynxpace-1 pro (epoch 2) is the best model on early turns (6,454 token MAE versus 6,999.9 for lite), "
+    f"On the full 5,104-example split lynxhorizon-1 lite has the lowest token and step error and the lowest median ETA error "
+    f"({full['lite']['median_err_s']}s). lynxhorizon-1 pro (epoch 2) is the best model on early turns (6,454 token MAE versus 6,999.9 for lite), "
     f"and no tier beats the stats-only baseline by a wide margin.",
     f"On the 100-row stratified slice every model lands inside a narrow band: mean ETA error is "
     f"{min(res[m]['mae_s'] for m in ROWS if m != 'claude-opus-5.5'):.1f}s to {max(res[m]['mae_s'] for m in ROWS):.1f}s. At n=100 that spread is within noise, "
-    f"so the honest reading is that the frontier CLIs do not clearly beat a 1e10-FLOP model here. The clearest separation is lynxpace-1 pro epoch 1 "
+    f"so the honest reading is that the frontier CLIs do not clearly beat a 1e10-FLOP model here. The clearest separation is lynxhorizon-1 pro epoch 1 "
     f"(median {E1['median_err_s']}s) versus epoch 2 ({E2['median_err_s']}s): epoch 2 is worse on this slice, so checkpoint selection matters.",
     f"Compute spans four orders of magnitude: about 1e10 FLOPs per query for lite, about 1e12 for pro, and 1e13 to 3e14 for the frontier "
     f"models. Kimi's cost is dominated by its thinking tokens ({res['kimi-k3.1-pro']['avg_out_tokens']:.0f} output plus thinking tokens per query). "
@@ -161,16 +161,16 @@ def main():
     stage_md = ("Token MAE by stage on the 100-row slice (15 cold_start, 30 early, 35 mid, 20 late):\n\n" + md_table(STAGE_HEAD, stage_rows())
                 + "\n\n" + fig_md(2) + "\n")
     read_md = "\n".join(f"- {t}" for t in READING) + "\n\n" + fig_md(3) + "\n"
-    status_md = ("> **Status (December 2026):** lynxpace-1 flash and pro checkpoints have been scored (Section 7). The final checkpoint is not selected yet: "
+    status_md = ("> **Status (December 2026):** lynxhorizon-1 flash and pro checkpoints have been scored (Section 7). The final checkpoint is not selected yet: "
                  "epoch 1 and epoch 2 of pro are both reported. `rwkv_eta/score.py` scores a merged checkpoint on the same `data/test.jsonl` split and appends its row to `models/results.json`.")
     s = Path(ROOT / "docs/whitepaper.md").read_text(encoding="utf-8")
     import re
     s = re.sub(r"> \*\*Status \(December 2026\):\*\*.*", status_md, s, count=1)
     s = s.replace("<!-- RESULTS_MAIN -->", main_md).replace("<!-- RESULTS_STAGE -->", stage_md).replace("<!-- RESULTS_READING -->", read_md)
     s = s.replace("Fine-tuning in progress — results pending", "Fine-tuned and scored (Section 7); final checkpoint not selected")
-    s = s.replace("lynxpace-1 RWKV-7 fine-tuning is in progress; post-training results are marked as pending.", "lynxpace-1 flash and pro are scored in Section 7.")
-    s = re.sub(r"- \*\*lynxpace-1 flash and pro are not finished\.\*\*.*",
-               "- **lynxpace-1 flash and pro are not finished.** Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2. The next step is to select by held-out error across more checkpoints.", s, count=1)
+    s = s.replace("lynxhorizon-1 RWKV-7 fine-tuning is in progress; post-training results are marked as pending.", "lynxhorizon-1 flash and pro are scored in Section 7.")
+    s = re.sub(r"- \*\*lynxhorizon-1 flash and pro are not finished\.\*\*.*",
+               "- **lynxhorizon-1 flash and pro are not finished.** Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2. The next step is to select by held-out error across more checkpoints.", s, count=1)
     Path(ROOT / "docs/whitepaper.md").write_text(s, encoding="utf-8")
 
     # ---- whitepaper.html ----
@@ -182,29 +182,14 @@ def main():
     read_h = "<ul>" + "".join(f"<li>{t}</li>" for t in READING) + "</ul>" + fig_html(3)
     h = h.replace("<!-- RESULTS_MAIN -->", main_h).replace("<!-- RESULTS_STAGE -->", stage_h).replace("<!-- RESULTS_READING -->", read_h)
     h = re.sub(r'(<div class="notice-title">Status — December 2026</div>\s*<p>).*?(</p>)',
-               r"\1lynxpace-1 flash and pro checkpoints have been scored (Section 07). The final checkpoint is not selected yet: epoch 1 and epoch 2 of pro are both reported.\2",
+               r"\1lynxhorizon-1 flash and pro checkpoints have been scored (Section 07). The final checkpoint is not selected yet: epoch 1 and epoch 2 of pro are both reported.\2",
                h, count=1, flags=re.S)
     h = h.replace('<span class="badge badge-warn">Training</span>', '<span class="badge badge-good">Scored</span>')
-    h = re.sub(r"<li><strong>lynxpace-1 flash and pro are not finished\.</strong>.*?</li>",
-               "<li><strong>lynxpace-1 flash and pro are not finished.</strong> Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2.</li>",
+    h = re.sub(r"<li><strong>lynxhorizon-1 flash and pro are not finished\.</strong>.*?</li>",
+               "<li><strong>lynxhorizon-1 flash and pro are not finished.</strong> Both epochs of pro and the 0.4B flash model are scored, but checkpoint selection is open: on the 100-row slice epoch 1 beats epoch 2.</li>",
                h, count=1, flags=re.S)
     Path(ROOT / "docs/whitepaper.html").write_text(h, encoding="utf-8")
     put(ROOT / "docs/whitepaper.html", [], css=True)
-
-    # ---- pitch.html: new section after training ----
-    pitch = Path(ROOT / "docs/pitch.html").read_text(encoding="utf-8")
-    sec = ('      <!-- BENCH:START -->\n      <section id="benchmarks">\n        <h2>Benchmarks</h2>\n'
-           f"        <p>{LINEAGE} All numbers are from the held-out split; the figures use a 100-row stratified slice shared with the frontier CLIs.</p>\n"
-           + html_table(FULL_HEAD, full_rows()) + html_table(BENCH_HEAD, bench_rows())
-           + "".join(fig_html(i) for i in range(4)) + f'<p class="bench-note">{CAVEAT}</p>\n      </section>\n      <!-- BENCH:END -->\n\n')
-    if "<!-- BENCH:START -->" in pitch:
-        pitch = re.sub(r"      <!-- BENCH:START -->.*?<!-- BENCH:END -->\n\n", lambda _: sec, pitch, flags=re.S)
-    else:
-        pitch = pitch.replace("      <!-- SECTION 05: LINKSPACE AGENT IMPLEMENTATION SPEC -->", sec + "      <!-- SECTION 05: LINKSPACE AGENT IMPLEMENTATION SPEC -->", 1)
-    pitch = pitch.replace("<td>Training in progress — metrics pending</td>", "<td>Scored — see Benchmarks</td>")
-    pitch = pitch.replace("Fine-tuning is still in progress; post-training metrics are pending.", "Fine-tuned checkpoints are scored in the Benchmarks section below.")
-    Path(ROOT / "docs/pitch.html").write_text(pitch, encoding="utf-8")
-    put(ROOT / "docs/pitch.html", [], css=True)
 
     # ---- README ----
     r = Path(ROOT / "README.md").read_text(encoding="utf-8")

@@ -1,6 +1,9 @@
 data/
-models/
+models/*
+!models/lite.json
+!models/results.json
 __pycache__/
 .venv/
 .superpowers/
 .pytest_cache/
+docs/superpowers/
