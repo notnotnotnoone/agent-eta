@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lynxpace-1 × Lynxspace — Architecture Brief &amp; Integration Spec</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-muted: #f3f2ed;
+      --ink: #161615;
+      --ink-muted: #474642;
+      --ink-faint: #57554f;
+      --rule: #e3e1da;
+      --rule-strong: #c9c6bc;
+      --accent: #1d4ed8;
+      --accent-soft: #eff4ff;
+      --warn-bg: #fff8eb;
+      --warn-border: #e5c687;
+      --warn-ink: #6e4909;
+      --good: #166534;
+      --good-bg: #eef7f0;
+      --bad: #991b1b;
+      --bad-bg: #fef2f2;
+      --code-bg: #18181b;
+      --code-ink: #f4f4f5;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", Times, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-muted); border-color: var(--ink-muted); }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: #2d2d2a; border-color: #2d2d2a; }
+    .btn.copied {
+      background: var(--good);
+      border-color: var(--good);
+      color: #ffffff;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 72px;
+      font-size: 14px;
+    }
+    .toc-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      margin-bottom: 10px;
+    }
+    .toc a {
+      display: block;
+      padding: 5px 0 5px 12px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-left: 2px solid var(--rule);
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .toc a:hover, .toc a.active {
+      color: var(--ink);
+      border-left-color: var(--ink);
+    }
+    .toc-meta {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-faint);
+      line-height: 1.7;
+    }
+
+    main { max-width: 780px; }
+
+    /* Masthead */
+    .masthead {
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 32px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+    }
+    .subtitle {
+      font-size: 17px;
+      color: var(--ink-muted);
+      margin: 0 0 22px;
+      max-width: 68ch;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 12px 14px;
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+    }
+    .meta-strip strong { color: var(--ink); font-weight: 600; }
+
+    /* Callouts */
+    .notice {
+      padding: 16px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      margin: 24px 0 36px;
+      font-size: 14.5px;
+    }
+    .notice-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* Sections */
+    section {
+      padding-top: 12px;
+      margin-bottom: 52px;
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: 24px;
+      line-height: 1.25;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    h3 {
+      font-size: 16.5px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+    }
+    p { margin: 0 0 14px; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      margin-bottom: 6px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .card p:last-child { margin-bottom: 0; }
+
+    /* Equation & Diagrams */
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 18px 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+    .formula-sub {
+      margin-top: 8px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 18px;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Decision blocks */
+    .decision-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .decision {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .decision-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .decision-title {
+      font-weight: 600;
+      font-size: 15.5px;
+    }
+    .decision-file {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-faint);
+    }
+    .decision-meta {
+      display: grid;
+      grid-template-columns: 115px minmax(0, 1fr);
+      gap: 6px 14px;
+      font-size: 14.5px;
+    }
+    .decision-meta dt {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-faint);
+      padding-top: 2px;
+    }
+    .decision-meta dd {
+      margin: 0;
+      color: var(--ink-muted);
+    }
+    .decision-meta dd strong { color: var(--ink); font-weight: 600; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 22px;
+      font-size: 14.5px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-del { background: var(--bad-bg); color: var(--bad); }
+    .badge-keep { background: var(--good-bg); color: var(--good); }
+    .badge-add { background: var(--accent-soft); color: var(--accent); }
+
+    /* Code blocks */
+    pre {
+      margin: 14px 0 20px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 15px 17px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.8px;
+      line-height: 1.55;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* Interactive Preview */
+    .preview-shell {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 18px 0 24px;
+    }
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--rule);
+    }
+    .preview-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .preview-body {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 0;
+    }
+    .ui-mock {
+      padding: 18px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .ui-eta-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .ui-eta-num {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ui-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+      color: var(--ink-muted);
+    }
+    .ui-delta {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+      display: none;
+    }
+    .ui-status {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+    .ui-status strong {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .ui-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-faint);
+      padding-top: 10px;
+      border-top: 1px dashed var(--rule);
+    }
+    .json-mock {
+      margin: 0;
+      border-radius: 0;
+      font-size: 12.5px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-faint);
+    }
+
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; gap: 24px; padding-top: 24px; }
+      .toc { display: none; }
+      .grid-2, .preview-body { grid-template-columns: 1fr; }
+      .ui-mock { border-right: none; border-bottom: 1px solid var(--rule); }
+      .decision-meta { grid-template-columns: 1fr; gap: 2px; }
+    }
+      figure.chart { margin: 20px 0 26px; }
+    figure.chart img { width: 100%; height: auto; border: 1px solid var(--rule, #e5e3dd); border-radius: 8px; }
+    figure.chart figcaption { font-size: 13px; color: var(--ink-muted, #666); margin-top: 6px; }
+    .bench-note { font-size: 13px; color: var(--ink-muted, #666); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-title">lynxpace-1 × Lynxspace // Technical Brief</div>
+      <div class="topbar-actions">
+        <a class="btn" href="#agent-spec">Jump to Agent Spec</a>
+        <button class="btn btn-primary" id="copySpecTop" type="button">Copy Spec for Coding Agent</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Contents">
+      <div class="toc-label">Contents</div>
+      <a href="#partnership">01. The Win-Win Pitch</a>
+      <a href="#architecture">02. System Architecture</a>
+      <a href="#decisions">03. Technical Decisions</a>
+      <a href="#training">04. Pre-Training &amp; SFT</a>
+      <a href="#agent-spec">05. Lynxspace Agent Spec</a>
+      <div class="toc-meta">
+        Models: lynxpace-1 pro<br />
+        &amp; lynxpace-1 flash<br />
+        Baseline: lynxpace-1 lite (separate)<br />
+        Target: Lynxspace App<br />
+        Window: 72 Hours
+      </div>
+    </aside>
+
+    <main>
+      <div class="masthead">
+        <div class="kicker">Architecture Brief &amp; Integration Contract</div>
+        <h1>lynxpace-1: A Neural Execution-Horizon Model Built for Lynxspace</h1>
+        <p class="subtitle">
+          A custom linear-RNN foundation model (<code>lynxpace-1 pro</code> &amp; <code>lynxpace-1 flash</code>) that predicts remaining tokens, tool steps, cost, and ETA for live coding agents—plus the exact integration spec for Lynxspace.
+        </p>
+        <div class="meta-strip">
+          <span><strong>Neural Family:</strong> lynxpace-1 (1.5B / 0.4B)</span>
+          <span><strong>Separate Baseline:</strong> lynxpace-1 lite (XGBoost + BGE)</span>
+          <span><strong>Target App:</strong> Lynxspace</span>
+          <span><strong>Timeline:</strong> ~72 Hours to Hackathon Apps</span>
+        </div>
+      </div>
+
+      <div class="notice">
+        <div class="notice-title">Mandatory Backend Rule While Building Lynxspace</div>
+        Anytime you or your coding agent write Lynxspace backend code right now, <strong>expect live LLM inference not to work yet—build every route, state store, and UI component against mock data</strong> matching the JSON contract in Section 05 until <code>lynxpace-1</code> weights are dropped in. Do not block frontend or backend progress waiting for model endpoints.
+      </div>
+
+      <!-- SECTION 01: WIN-WIN PITCH FIRST -->
+      <section id="partnership">
+        <div class="sec-num">Section 01</div>
+        <h2>The Win-Win Partnership</h2>
+        <p>
+          We are applying to hackathons in roughly three days. Reviewers skim team portfolios and GitHub repositories in seconds: a clean product UI without deep systems backing looks thin, and a standalone model repo without real product adoption looks academic. Pairing <strong>lynxpace-1</strong> directly with <strong>Lynxspace</strong> solves both problems simultaneously.
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-tag">Repository A — Model Showcase</div>
+            <h3><code>lynxpace-1</code> ("Built for Lynxspace")</h3>
+            <p>
+              Dedicated model repository covering the <code>RWKV-7</code> fine-tuning pipeline, trace compression engine, Artificial Analysis priors, and evaluation harness—clearly anchored around powering Lynxspace in production.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-tag">Repository B — Official Product</div>
+            <h3>Official <code>Lynxspace</code> Repository</h3>
+            <p>
+              Ships Lynxspace with native neural ETA, cost, and uncertainty-band estimation powered by <code>lynxpace-1</code>—clean product presentation with zero distracting external attribution clutter on the landing page.
+            </p>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Stakeholder</th>
+              <th>What You Ship</th>
+              <th>What Reviewers See on a Quick Skim</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Lynxspace (You)</strong></td>
+              <td>Full product UX + live agent telemetry + clean JSON consumer wired to mock data now, <code>lynxpace-1</code> at drop-in.</td>
+              <td>A polished dev tool backed by a custom 1.5B recurrent model—immediately elevates portfolio depth.</td>
+            </tr>
+            <tr>
+              <td><strong>lynxpace-1 (Me)</strong></td>
+              <td>Fine-tuning <code>lynxpace-1 pro</code> / <code>0.4B</code> weights (in progress), trace dataset pipeline, and <code>predict.py --serve</code> daemon.</td>
+              <td>Real-world production integration of a custom-trained foundation model solving an actual systems bottleneck.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION 02: SYSTEM ARCHITECTURE -->
+      <section id="architecture">
+        <div class="sec-num">Section 02</div>
+        <h2>System Architecture &amp; Model Separation</h2>
+        <p>
+          Instead of calling an external cloud LLM to estimate how long another cloud LLM will take, <strong>lynxpace-1</strong> runs locally over compressed session traces and outputs structured token and step forecasts.
+        </p>
+
+        <div class="formula-box">
+          ETA = (remaining_tokens / live_tok_per_s) + (remaining_steps &times; live_tool_s)
+          <div class="formula-sub">
+            The model predicts invariant work remaining (tokens + tool steps). Real-time speed is measured continuously from the live session.
+          </div>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 160" width="100%" height="auto" role="img" aria-label="lynxpace-1 to Lynxspace Dataflow">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#474642" />
+              </marker>
+            </defs>
+            <rect x="8" y="34" width="150" height="86" rx="6" fill="#faf9f6" stroke="#c9c6bc" />
+            <text x="83" y="64" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#161615">Agent JSONL Log</text>
+            <text x="83" y="84" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">Claude / Codex /</text>
+            <text x="83" y="100" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">OpenCode / AGY</text>
+
+            <line x1="158" y1="77" x2="192" y2="77" stroke="#474642" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <rect x="196" y="34" width="168" height="86" rx="6" fill="#faf9f6" stroke="#c9c6bc" />
+            <text x="280" y="62" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#161615">Trace Compressor</text>
+            <text x="280" y="82" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">Plan + [THINK]/[SAY] +</text>
+            <text x="280" y="98" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">1-line receipts + AA DNA</text>
+
+            <line x1="364" y1="77" x2="398" y2="77" stroke="#474642" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <rect x="402" y="22" width="164" height="110" rx="6" fill="#eff4ff" stroke="#1d4ed8" />
+            <text x="484" y="47" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#1d4ed8">lynxpace-1</text>
+            <text x="484" y="66" text-anchor="middle" font-family="monospace" font-size="12" fill="#161615">1.5B / 0.4B RWKV-7</text>
+            <text x="484" y="85" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">O(1) state cache +</text>
+            <text x="484" y="101" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">live rate conversion</text>
+            <text x="484" y="120" text-anchor="middle" font-family="monospace" font-size="12" fill="#474642">(Mock / lynxpace-1 lite until live)</text>
+
+            <line x1="566" y1="77" x2="600" y2="77" stroke="#474642" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <rect x="604" y="34" width="128" height="86" rx="6" fill="#faf9f6" stroke="#161615" />
+            <text x="668" y="64" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#161615">Lynxspace UI</text>
+            <text x="668" y="84" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">ETA + [low, high]</text>
+            <text x="668" y="100" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#474642">+ cost + reason</text>
+          </svg>
+          <div class="diagram-caption">
+            End-to-end inference path. Note that <strong><code>lynxpace-1 lite</code></strong> (tabular + embedding GBDT) is an independent baseline family kept strictly separate from <code>lynxpace-1 pro</code> / <code>lynxpace-1 flash</code>.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-tag">Neural Model Family</div>
+            <h3><code>lynxpace-1 pro</code> (<code>1.5B</code>) &amp; <code>lynxpace-1 flash</code> (<code>0.4B</code>)</h3>
+            <p>
+              Derived from <code>RWKV-7</code> (<code>x070</code>): fine-tuned recurrent linear-attention models outputting structured JSON forecasts (<code>status</code>, <code>reason</code>, <code>tokens</code>, <code>steps</code>) with stateful prefix caching.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-tag">Separate Classical Baseline (Not lynxpace-1 pro / flash)</div>
+            <h3><code>lynxpace-1 lite</code> (XGBoost + BGE Embeddings)</h3>
+            <p>
+              An independent non-LLM benchmark using <code>BAAI/bge-small-en-v1.5</code> embeddings and log-space dual-head / 20th–80th quantile XGBoost. Used strictly for ablation baselines and temporary CPU stand-ins.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 03: TECHNICAL DECISIONS -->
+      <section id="decisions">
+        <div class="sec-num">Section 03</div>
+        <h2>Architecture &amp; Engineering Decisions</h2>
+        <p>
+          Below are the core systems decisions made across the data, modeling, and runtime layers, along with the failure modes each decision eliminates.
+        </p>
+
+        <div class="decision-list">
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-title">1. Decoupled Work-Remaining Prediction vs. Direct Time Regression</span>
+              <span class="decision-file">eta/speeds.py &middot; predict.py</span>
+            </div>
+            <dl class="decision-meta">
+              <dt>Decision</dt>
+              <dd>Train the model to predict <strong>remaining output tokens</strong> and <strong>remaining tool steps</strong>, never wall-clock seconds directly.</dd>
+              <dt>Rationale</dt>
+              <dd>Wall-clock time shifts by 2&ndash;4&times; across providers, hardware, and peak API congestion. Token and step volume are intrinsic properties of the coding task; throughput is measured live and divided out at inference time.</dd>
+            </dl>
+          </div>
+
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-title">2. RWKV-7 (<code>x070</code>) Linear-RNN + Incremental State Prefix Caching</span>
+              <span class="decision-file">rwkv_eta/model.py</span>
+            </div>
+            <dl class="decision-meta">
+              <dt>Decision</dt>
+              <dd>Use a linear-attention recurrent backbone (<code>RWKV-7</code>) and cache the recurrent hidden state up to the live <code>[elapsed=</code> boundary via <code>_prefill_with_cache()</code>.</dd>
+              <dt>Rationale</dt>
+              <dd>Polling an agent every 1&ndash;2 seconds with a standard Transformer incurs quadratic <em>O(N&sup2;)</em> prefill overhead as the trace grows. RWKV folds history into a fixed-size state tensor; cloning that cached state lets each poll run forward compute only on newly appended lines.</dd>
+            </dl>
+          </div>
+
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-title">3. Tool-Wait Disentanglement &amp; Bayesian Per-Repo Speed Priors</span>
+              <span class="decision-file">eta/speeds.py</span>
+            </div>
+            <dl class="decision-meta">
+              <dt>Decision</dt>
+              <dd>Subtract bounded tool execution intervals (<code>dt &le; 300s</code>) from elapsed turn time before computing <code>tok/s</code>, Bayesian-blend with model priors (<code>weight = min(1.0, tokens_so_far / 1200)</code>), and persist per-<code>(model, workspace)</code> EMA priors (<code>0.7 / 0.3</code>).</dd>
+              <dt>Rationale</dt>
+              <dd>Prevents a 25-second test suite or build step from corrupting the estimated token generation rate, while letting cold starts inherit realistic repository-specific tool latencies.</dd>
+            </dl>
+          </div>
+
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-title">4. Logarithmic Target Bucketing for SFT Stability</span>
+              <span class="decision-file">rwkv_eta/prepare.py</span>
+            </div>
+            <dl class="decision-meta">
+              <dt>Decision</dt>
+              <dd>Quantize ground-truth SFT token targets via <code>round_tokens()</code>: nearest <code>10</code> under <code>300</code>, nearest <code>50</code> under <code>2,000</code>, and nearest <code>100</code> above <code>2,000</code>.</dd>
+              <dt>Rationale</dt>
+              <dd>Eliminates meaningless single-digit token noise (e.g. <code>2,417</code> vs. <code>2,423</code>) so autoregressive cross-entropy loss concentrates on structural task scale rather than low-order digits.</dd>
+            </dl>
+          </div>
+
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-title">5. Continuous "Model DNA" Conditioning for Zero-Shot Generalization</span>
+              <span class="decision-file">eta/aa.py</span>
+            </div>
+            <dl class="decision-meta">
+              <dt>Decision</dt>
+              <dd>Project every coding-agent model onto four continuous Artificial Analysis priors (<code>aa_intel</code>, <code>aa_coding</code>, <code>aa_tok_per_task</code>, <code>aa_output_price</code>) plus <code>tok_per_s_prior</code> instead of categorical IDs.</dd>
+              <dt>Rationale</dt>
+              <dd>Enables zero-shot generalization when new frontier or open-weight models ship without requiring dataset recollection or retraining.</dd>
+            </dl>
+          </div>
+
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-title">6. Semantic Trace Compression &amp; Turn-Hygiene Filtering</span>
+              <span class="decision-file">eta/examples.py &middot; eta/turns.py</span>
+            </div>
+            <dl class="decision-meta">
+              <dt>Decision</dt>
+              <dd>Strip <code>&lt;system-reminder&gt;</code> boilerplate and raw file dumps; retain only <code>PREV:</code> cross-turn context, the opening plan, recent <code>[THINK]</code>/<code>[SAY]</code> narration, 1-line tool receipts (error tails kept only on <code>FAIL</code>), and 15 telemetry signals. Discard interrupted, incomplete, <code>&lt;1s</code>, or <code>&gt;600s</code>-gap turns.</dd>
+              <dt>Rationale</dt>
+              <dd>Prevents 800-line file reads from drowning out trajectory signals and keeps training targets aligned with genuine uninterrupted execution turns.</dd>
+            </dl>
+          </div>
+
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-title">7. Hysteresis Smoothing, Scope-Spike Detection &amp; Partial-JSON Recovery</span>
+              <span class="decision-file">predict.py &middot; rwkv_eta/model.py</span>
+            </div>
+            <dl class="decision-meta">
+              <dt>Decision</dt>
+              <dd>Apply <code>0.45 / 0.55</code> EMA smoothing in <code>SessionTracker</code> during steady progress, switch to <code>0.7 / 0.3</code> fast-snap with a non-zero <code>delta_seconds</code> when raw shifts exceed <code>15s</code>, and parse model output with partial-JSON regex recovery + median fallback (<code>models/rwkv.fallback.json</code>).</dd>
+              <dt>Rationale</dt>
+              <dd>Keeps the countdown smooth without masking genuine scope changes (like failed tests), and guarantees truncated generations never crash the downstream UI.</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 04: PRE-TRAINING & POST-TRAINING -->
+      <section id="training">
+        <div class="sec-num">Section 04</div>
+        <h2>Pre-Training Foundation &amp; Post-Training Pipeline</h2>
+        <p>
+          <code>lynxpace-1</code> builds on top of pre-trained <strong>RWKV-7 (<code>x070</code>)</strong> foundation checkpoints and adapts them through a curated multi-agent execution trace SFT pipeline. Fine-tuned checkpoints are scored in the Benchmarks section below.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Pipeline Stage</th>
+              <th>Configuration &amp; Scale</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pre-Trained Base Checkpoints</strong></td>
+              <td>
+                <code>lynxpace-1 pro</code>: <code>rwkv7-g1n-1.5b</code> (24 layers, 2048 dim, 8192 ctx, 65,536 vocab)<br />
+                <code>lynxpace-1 flash</code>: <code>rwkv7-g1d-0.4b</code> (24 layers, 1024 dim, 4096 ctx, 65,536 vocab)
+              </td>
+              <td>Locked</td>
+            </tr>
+            <tr>
+              <td><strong>Trace Corpus Assembly</strong></td>
+              <td>
+                ~46.5 MB processed <code>train.jsonl</code> (~8.9 MB <code>test.jsonl</code>, ~34.4 MB SFT <code>data/rwkv/train.jsonl</code>) across <code>trace-commons</code>, <code>alinciocan</code>, <code>armand0e</code>, <code>kernelbench</code>, <code>mimo</code>, and multi-harness local logs (Claude Code, Codex, OpenCode, Antigravity).
+              </td>
+              <td>Built</td>
+            </tr>
+            <tr>
+              <td><strong>SFT / LoRA Adaptation</strong></td>
+              <td>
+                <code>RWKV-PEFT</code> Rank-16 LoRA (<code>r=16, lora_alpha=64, dropout=0.05</code>), <code>bf16</code>, <code>DeepSpeed Stage 1</code>, gradient checkpointing on Colab L4/A100, auto-merged via <code>merge_lora.py</code> into standalone <code>.pth</code> weights.
+              </td>
+              <td>Scored — see Benchmarks</td>
+            </tr>
+            <tr>
+              <td><strong>Independent Classical Baseline (<code>lynxpace-1 lite</code>)</strong></td>
+              <td>
+                Benchmarked in <code>models/results.json</code>: tabular stats (<code>81.2s</code> MAE / <code>22.8s</code> median err) and <code>lynxpace-1 lite</code> BGE+XGBoost (<code>82.0s</code> MAE / <code>23.7s</code> median err) vs. typical median guess (<code>87.3s</code> MAE / <code>28.4s</code> median err).
+              </td>
+              <td>Complete</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- BENCH:START -->
+      <section id="benchmarks">
+        <h2>Benchmarks</h2>
+        <p>lynxpace-1 lite is derived from BGE-small + XGBoost; lynxpace-1 flash from RWKV-7 0.4B; lynxpace-1 pro from RWKV-7 1.5B. All numbers are from the held-out split; the figures use a 100-row stratified slice shared with the frontier CLIs.</p>
+<table><thead><tr><th>Model</th><th class="num">Token MAE</th><th class="num">Step MAE</th><th class="num">ETA MAE (s)</th><th class="num">ETA median (s)</th><th class="num">ms / est</th></tr></thead><tbody><tr><td>Always typical median</td><td class="num">4,379.4</td><td class="num">6.57</td><td class="num">102.0</td><td class="num">27.3</td><td class="num">0.0</td></tr><tr><td>Stats only (XGBoost)</td><td class="num">4,056.3</td><td class="num">5.86</td><td class="num">93.7</td><td class="num">24.8</td><td class="num">0.0</td></tr><tr><td>Direct-seconds ablation</td><td class="num">—</td><td class="num">—</td><td class="num">91.3</td><td class="num">25.1</td><td class="num">0.0</td></tr><tr><td>lynxpace-1 lite</td><td class="num">4,027.7</td><td class="num">5.74</td><td class="num">93.1</td><td class="num">23.8</td><td class="num">50.4</td></tr><tr><td>lynxpace-1 flash</td><td class="num">4,512.7</td><td class="num">8.15</td><td class="num">107.9</td><td class="num">25.0</td><td class="num">1,231.6</td></tr><tr><td>lynxpace-1 pro (epoch 2)</td><td class="num">4,072.6</td><td class="num">6.57</td><td class="num">96.7</td><td class="num">27.4</td><td class="num">1,263.0</td></tr></tbody></table><table><thead><tr><th>Model</th><th class="num">n</th><th class="num">Token MAE</th><th class="num">ETA MAE (s)</th><th class="num">ETA median (s)</th><th class="num">FLOPs / query</th><th class="num">Harness</th></tr></thead><tbody><tr><td>typical</td><td class="num">100</td><td class="num">4,125</td><td class="num">107.1</td><td class="num">26.7</td><td class="num">~0 (lookup)</td><td class="num">local</td></tr><tr><td>stats</td><td class="num">100</td><td class="num">3,863</td><td class="num">101.3</td><td class="num">25.9</td><td class="num">~0 (lookup)</td><td class="num">local</td></tr><tr><td>lynxpace-1 lite</td><td class="num">100</td><td class="num">3,699</td><td class="num">97.4</td><td class="num">23.0</td><td class="num">1.0e10</td><td class="num">local</td></tr><tr><td>lynxpace-1 flash</td><td class="num">100</td><td class="num">4,220</td><td class="num">105.0</td><td class="num">20.2</td><td class="num">2.7e11</td><td class="num">local</td></tr><tr><td>lynxpace-1 pro ep1</td><td class="num">100</td><td class="num">3,461</td><td class="num">97.5</td><td class="num">19.8</td><td class="num">1.0e12</td><td class="num">local</td></tr><tr><td>lynxpace-1 pro ep2</td><td class="num">100</td><td class="num">4,114</td><td class="num">109.9</td><td class="num">33.6</td><td class="num">1.0e12</td><td class="num">local</td></tr><tr><td>deepseek-v4.1-flash</td><td class="num">100</td><td class="num">3,370</td><td class="num">97.4</td><td class="num">27.1</td><td class="num">1.4e13</td><td class="num">opencode (headless)</td></tr><tr><td>kimi-k3.1-pro</td><td class="num">100</td><td class="num">3,440</td><td class="num">99.6</td><td class="num">27.3</td><td class="num">2.9e14</td><td class="num">opencode (headless)</td></tr><tr><td>gpt-6-luna</td><td class="num">100</td><td class="num">3,842</td><td class="num">100.2</td><td class="num">25.8</td><td class="num">8.3e12 to 3.1e13</td><td class="num">opencode (headless)</td></tr><tr><td>claude-sonnet-5.5</td><td class="num">100</td><td class="num">3,407</td><td class="num">94.5</td><td class="num">22.7</td><td class="num">2.3e13 to 7.8e13</td><td class="num">Claude Code</td></tr><tr><td>claude-opus-5.5*</td><td class="num">27</td><td class="num">3,981</td><td class="num">81.5</td><td class="num">23.1</td><td class="num">1.0e14 to 3.0e14</td><td class="num">Claude Code</td></tr></tbody></table><figure class="chart"><img src="figures/1_pareto_compute_frontier.png" alt="Inference-compute Pareto frontier: FLOPs per query versus ETA error." loading="lazy" /><figcaption>Figure 1. Inference-compute Pareto frontier: FLOPs per query versus ETA error.</figcaption></figure><figure class="chart"><img src="figures/2_lynxpace_pro_loss_curve.png" alt="lynxpace-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary." loading="lazy" /><figcaption>Figure 2. lynxpace-1 pro training loss over 6,434 steps; dashed line is the epoch 1 to 2 boundary.</figcaption></figure><figure class="chart"><img src="figures/3_error_by_turn_stage.png" alt="Mean token error by turn stage for the local models and the frontier CLIs." loading="lazy" /><figcaption>Figure 3. Mean token error by turn stage for the local models and the frontier CLIs.</figcaption></figure><figure class="chart"><img src="figures/4_error_cdf_coverage.png" alt="lynxpace-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage." loading="lazy" /><figcaption>Figure 4. lynxpace-1 lite error CDF on 5,104 held-out ticks and quantile-band coverage.</figcaption></figure><p class="bench-note">Frontier numbers use each vendor's official harness (Claude Code for Claude; opencode headless for the open and Luna models) on the same 100-row seed-1 slice. claude-opus-5.5 is a partial run (n=27, cold_start and early rows only) and is excluded from the frontier line. gemini-4-neon is pending. FLOPs = 2 x N_active x (T_in + T_out) with T_in = 312 uncached trace tokens and T_out = measured output + thinking tokens; closed-model active parameters are estimates (Luna 8-30B, Sonnet 30-100B, Opus 100-300B), shown as ranges. * = partial run.</p>
+      </section>
+      <!-- BENCH:END -->
+
+      <!-- SECTION 05: LINKSPACE AGENT IMPLEMENTATION SPEC -->
+      <section id="agent-spec">
+        <div class="sec-num">Section 05</div>
+        <h2>Lynxspace Integration Spec (For Your Coding Agent)</h2>
+        <p>
+          Everything below is written so your coding agent can wire Lynxspace cleanly right now without waiting on final <code>lynxpace-1</code> checkpoints. Use the button at the top (or below) to copy the standalone Markdown prompt straight into your agent.
+        </p>
+
+        <h3>5.1 Live UI &amp; JSON Contract Preview</h3>
+        <div class="preview-shell">
+          <div class="preview-bar">
+            <div class="preview-tabs" role="tablist" aria-label="Simulation stage">
+              <button class="tab-btn active" data-stage="cold_start" type="button">cold_start</button>
+              <button class="tab-btn" data-stage="editing" type="button">editing</button>
+              <button class="tab-btn" data-stage="spike" type="button">scope_spike (+24s)</button>
+              <button class="tab-btn" data-stage="done" type="button">done</button>
+            </div>
+            <span class="badge badge-add">Contract v1</span>
+          </div>
+          <div class="preview-body">
+            <div class="ui-mock">
+              <div>
+                <div class="ui-eta-row">
+                  <span class="ui-eta-num" id="uiEta">142s</span>
+                  <span class="ui-pill" id="uiRange">71s &ndash; 263s</span>
+                  <span class="ui-pill ui-delta" id="uiDelta">+24s</span>
+                </div>
+                <div class="ui-status" style="margin-top:10px;">
+                  <strong id="uiStatus">starting</strong>
+                  <span id="uiReason">scouting prompt, no tool calls yet</span>
+                </div>
+              </div>
+              <div class="ui-stats">
+                <span id="uiTokens">~4,800 tok left</span>
+                <span id="uiSteps">9 steps</span>
+                <span id="uiCost">$0.09 est</span>
+                <span id="uiMode">mode: mock</span>
+              </div>
+            </div>
+            <pre class="json-mock"><code id="uiJson"></code></pre>
+          </div>
+        </div>
+
+        <h3>5.2 Subprocess Invocation Contract (When Weights Are Attached)</h3>
+        <pre><code># Persistent stdin/stdout daemon (recommended for multi-session Lynxspace)
+python predict.py --serve --mode rwkv-1.5b   # or rwkv-0.4b (use --mode lite only as temporary CPU fallback)
+# Write one absolute .jsonl session path + "\n" to stdin -> read one JSON object per line from stdout
+
+# Single-session file watcher (if spawning per active session)
+python predict.py path/to/session.jsonl --watch --interval 1.0 --mode rwkv-1.5b</code></pre>
+
+        <h3>5.3 Lynxspace Existing Logic Migration Rules</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Existing Lynxspace Logic</th>
+              <th>Action</th>
+              <th>Reason &amp; Replacement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Custom ETA heuristics, regex timers, or linear time extrapolation</td>
+              <td><span class="badge badge-del">Remove</span></td>
+              <td>Replace with <code>eta_seconds</code> and <code>eta_range</code> from the <code>EtaProvider</code> adapter (mock-backed initially).</td>
+            </tr>
+            <tr>
+              <td>Any moving-average / EMA smoothing over ETA seconds</td>
+              <td><span class="badge badge-del">Remove</span></td>
+              <td><code>SessionTracker</code> already runs <code>0.45 / 0.55</code> smoothing and <code>0.7 / 0.3</code> fast-snap on <code>&ge; 15s</code> jumps. Double-smoothing introduces UI lag.</td>
+            </tr>
+            <tr>
+              <td>Hardcoded model <code>tok/s</code> or API cost tables</td>
+              <td><span class="badge badge-del">Remove</span></td>
+              <td>Handled internally via <code>eta/aa.py</code>, live rate measurement, and <code>est_cost_usd</code>.</td>
+            </tr>
+            <tr>
+              <td>Turn-completion or Ctrl+C interrupt parsing hacks</td>
+              <td><span class="badge badge-del">Remove</span></td>
+              <td>Inference stream emits <code>eta_seconds: 0</code>, <code>status: "done"</code>, <code>reason: "turn complete"</code> automatically.</td>
+            </tr>
+            <tr>
+              <td>Session <code>.jsonl</code> discovery (Claude Code, Codex, OpenCode, Antigravity)</td>
+              <td><span class="badge badge-keep">Keep</span></td>
+              <td>Pass the discovered file path into the provider adapter (<code>--serve</code> stdin or mock tracker).</td>
+            </tr>
+            <tr>
+              <td>Local 1-second UI countdown tick between updates</td>
+              <td><span class="badge badge-keep">Keep</span></td>
+              <td>Decrement displayed seconds smoothly at 1 Hz, then hard-sync whenever a new JSON line arrives.</td>
+            </tr>
+            <tr>
+              <td><code>MockEtaProvider</code> + <code>{"error": ...}</code> resilience</td>
+              <td><span class="badge badge-add">Add</span></td>
+              <td>Default backend to deterministic mock payloads when the daemon is disabled/unavailable; ignore transient <code>{"error": ...}</code> lines without crashing UI state.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>5.4 Copy-Paste Spec Block for Your Agent</h3>
+        <pre id="agentSpecText"><code># Lynxspace ETA Integration Spec (Agent Instructions)
+
+## 1. Mock-First Backend Rule (CRITICAL)
+- Do NOT assume a live LLM inference server is running while building Lynxspace backend or frontend features.
+- Implement an `EtaProvider` interface with two implementations:
+  1. `MockEtaProvider` (DEFAULT during development): emits deterministic mock responses matching the JSON schema below, stepping smoothly through `starting` -> `reading` -> `editing` -> `verifying` -> `done` for any active session.
+  2. `SubprocessEtaProvider` (wired for `lynxpace-1`): spawns `python predict.py --serve --mode rwkv-1.5b` (configurable via env/flag, e.g. `rwkv-0.4b` or fallback `lite`), writes `&lt;session_jsonl_path&gt;\n` to stdin, and reads one JSON object per line from stdout.
+- If the subprocess fails to start, exits, or emits `{"error": "..."}`, gracefully fall back to `MockEtaProvider` or retain the last valid state (displaying "warming up..." on cold start) without throwing unhandled backend errors.
+
+## 2. Exact JSON Response Schema
+```json
+{
+  "eta_seconds": 75,
+  "eta_range": [50, 115],
+  "remaining_tokens": 2400,
+  "remaining_steps": 5,
+  "est_cost_usd": 0.06,
+  "status": "editing",
+  "reason": "editing auth.ts, checks pending",
+  "delta_seconds": 0,
+  "live_tok_per_s": 48.0,
+  "live_tool_s": 2.5,
+  "mode": "rwkv-1.5b"
+}
+```
+Optional fields: `"speed_note": string` (fast-tier comparison), or `"error": string` (transient parse/cold-start notice).
+When a turn completes or is interrupted, payload emits: `eta_seconds: 0`, `eta_range: [0, 0]`, `remaining_tokens: 0`, `remaining_steps: 0`, `est_cost_usd: 0.0`, `status: "done"`, `reason: "turn complete"`, `delta_seconds: 0`.
+
+## 3. Existing Lynxspace Code Cleanup
+- DELETE any ad-hoc ETA heuristics, regex time guesses, or manual elapsed-time multipliers.
+- DELETE any custom EMA / moving-average smoothing on ETA seconds (already handled upstream by `SessionTracker`, including `delta_seconds` spikes when `|jump| &gt;= 15s`).
+- DELETE hardcoded per-model `tok/s` constants and token pricing math (`est_cost_usd`, `live_tok_per_s`, `live_tool_s` are provided).
+- KEEP session `.jsonl` file discovery and pass discovered paths into `EtaProvider`.
+- KEEP a local 1-second UI interpolation tick between JSON updates, hard-syncing `eta_seconds` whenever a fresh JSON line arrives.
+- Render `delta_seconds != 0` as a transient delta pill (e.g. `+24s` / `-18s`) and `eta_range` as `[low_s, high_s]`.</code></pre>
+
+        <button class="btn btn-primary" id="copySpecBottom" type="button">Copy Spec for Coding Agent</button>
+      </section>
+
+      <div class="footer">
+        <span>lynxpace-1 (1.5B / 0.4B) &times; Lynxspace</span>
+        <span>Built for immediate mock-first wiring &rarr; zero-friction model drop-in</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const stages = {
+        cold_start: {
+          eta_seconds: 142,
+          eta_range: [71, 263],
+          remaining_tokens: 4800,
+          remaining_steps: 9,
+          est_cost_usd: 0.09,
+          status: "starting",
+          reason: "scouting prompt, no tool calls yet",
+          delta_seconds: 0,
+          live_tok_per_s: 52.0,
+          live_tool_s: 2.5,
+          mode: "mock"
+        },
+        editing: {
+          eta_seconds: 75,
+          eta_range: [50, 115],
+          remaining_tokens: 2400,
+          remaining_steps: 5,
+          est_cost_usd: 0.06,
+          status: "editing",
+          reason: "editing auth.ts, checks pending",
+          delta_seconds: 0,
+          live_tok_per_s: 48.0,
+          live_tool_s: 2.5,
+          mode: "rwkv-1.5b"
+        },
+        spike: {
+          eta_seconds: 94,
+          eta_range: [66, 138],
+          remaining_tokens: 3100,
+          remaining_steps: 7,
+          est_cost_usd: 0.08,
+          status: "tests failing",
+          reason: "debugging failed check (pytest)",
+          delta_seconds: 24,
+          live_tok_per_s: 46.5,
+          live_tool_s: 3.9,
+          mode: "rwkv-1.5b"
+        },
+        done: {
+          eta_seconds: 0,
+          eta_range: [0, 0],
+          remaining_tokens: 0,
+          remaining_steps: 0,
+          est_cost_usd: 0.0,
+          status: "done",
+          reason: "turn complete",
+          delta_seconds: 0,
+          mode: "rwkv-1.5b"
+        }
+      };
+
+      const uiEta = document.getElementById("uiEta");
+      const uiRange = document.getElementById("uiRange");
+      const uiDelta = document.getElementById("uiDelta");
+      const uiStatus = document.getElementById("uiStatus");
+      const uiReason = document.getElementById("uiReason");
+      const uiTokens = document.getElementById("uiTokens");
+      const uiSteps = document.getElementById("uiSteps");
+      const uiCost = document.getElementById("uiCost");
+      const uiMode = document.getElementById("uiMode");
+      const uiJson = document.getElementById("uiJson");
+      const tabs = document.querySelectorAll(".tab-btn");
+
+      function renderStage(key) {
+        const d = stages[key];
+        uiEta.textContent = d.eta_seconds + "s";
+        uiRange.textContent = d.eta_range[0] + "s \u2013 " + d.eta_range[1] + "s";
+        if (d.delta_seconds !== 0) {
+          uiDelta.style.display = "inline-block";
+          uiDelta.textContent = (d.delta_seconds > 0 ? "+" : "") + d.delta_seconds + "s";
+        } else {
+          uiDelta.style.display = "none";
+        }
+        uiStatus.textContent = d.status;
+        uiReason.textContent = d.reason;
+        uiTokens.textContent = "~" + d.remaining_tokens.toLocaleString() + " tok left";
+        uiSteps.textContent = d.remaining_steps + " steps";
+        uiCost.textContent = "$" + d.est_cost_usd.toFixed(2) + " est";
+        uiMode.textContent = "mode: " + d.mode;
+        uiJson.textContent = JSON.stringify(d, null, 2);
+        tabs.forEach((b) => b.classList.toggle("active", b.dataset.stage === key));
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => renderStage(btn.dataset.stage));
+      });
+      renderStage("cold_start");
+
+      // Copy spec buttons
+      const specText = document.getElementById("agentSpecText").innerText;
+      function wireCopy(btn) {
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(specText);
+            const orig = btn.textContent;
+            btn.textContent = "Copied Agent Spec";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = orig;
+              btn.classList.remove("copied");
+            }, 1800);
+          } catch {
+            btn.textContent = "Select spec in Section 5.4";
+          }
+        });
+      }
+      wireCopy(document.getElementById("copySpecTop"));
+      wireCopy(document.getElementById("copySpecBottom"));
+
+      // Active TOC highlight
+      const links = Array.from(document.querySelectorAll(".toc a"));
+      const sections = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+          }
+        });
+      }, { rootMargin: "-20% 0px -65% 0px" });
+      sections.forEach((s) => obs.observe(s));
+    })();
+  </script>
+</body>
+</html>

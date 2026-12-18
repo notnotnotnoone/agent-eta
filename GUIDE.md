@@ -1,99 +1,108 @@
-# How to use this
+# How to Use `agent-eta`
 
-Run everything in PowerShell from `C:\projects\products\agent-eta`. The data is already downloaded and prepared, and **no model has been trained yet**.
+Run everything in PowerShell from `C:\projects\products\agent-eta`.
 
-## 1. Read your data (do this first)
+## 1. Inspect Your Data
 
 ```powershell
+.venv\Scripts\python scripts\peek.py
 notepad data\peek.txt
 ```
 
-20 examples. For each, ask: does "seconds left" seem believable for what the agent was doing? Is anything garbled? If something looks wrong, tell me before training.
+Check 20 random examples. Each shows the model's Artificial Analysis profile, `PREV:` turn summary, user prompt, analyzed files, opening plan + narration, 1-line tool receipts, and ground-truth `remaining_tokens` + `remaining_steps`.
 
-## 2. Train Lite (on your laptop, no GPU)
+To rebuild the dataset from public traces + your local Claude Code, Codex, Antigravity, and OpenCode logs:
+
+```powershell
+.venv\Scripts\python scripts\build_dataset.py data\raw\trace-commons data\raw\alinciocan data\raw\armand0e --own
+```
+
+To also pull the extra Tier-1 2026 Hugging Face repos (`armand0e-kimi`, `mucahitrtn-codex`, `gpt55-codex`):
+
+```powershell
+.venv\Scripts\python scripts\get_data.py --all
+```
+
+## 2. Train lynxpace-1 lite (Laptop CPU, Cached Embeddings)
 
 ```powershell
 .venv\Scripts\python scripts\train.py
 ```
 
-The first run downloads the embedding model. It prints a score for three things: a fixed typical guess, stats only, and Lite. Lower error is better.
-
-**Lite is only interesting if it beats "stats".** If it doesn't, say so in the README. `data\worst.txt` shows its 10 worst misses.
-
-To also test on your own Claude Code logs (read on your laptop, only scores are saved; much slower):
+For a quick laptop pass before running full data (vectors cache in `data\emb_cache\` so repeats are instant):
 
 ```powershell
-.venv\Scripts\python scripts\train.py --own $HOME\.claude\projects
+.venv\Scripts\python scripts\train.py --max-train 4000 --max-test 1200
 ```
 
-## 3. Try it on a real session
+This prints Token MAE, Step MAE, Converted Seconds MAE, and stage-by-stage errors (`cold_start`, `early`, `mid`, `late`) for:
+- `typical` (median guess)
+- `stats` (XGBoost on telemetry + AA model DNA only)
+- `direct_sec` (ablation: direct seconds regression)
+- `lite` (dual-head + 20th/80th quantile XGBoost over embeddings + stats)
+
+Check `data\worst.txt` for the 10 largest misses and `models\results.json` for the full breakdown.
+
+## 3. Try It Live on a Session
+
+One-shot:
 
 ```powershell
 .venv\Scripts\python predict.py (Get-ChildItem $HOME\.claude\projects\*\*.jsonl | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
 ```
 
-A session whose turn has finished prints 0. Run it while another agent is working to see a real estimate.
+Persistent live daemon for Gretzky's TUI (loads the model **once** into RAM):
 
-## 4. Publish Lite
+```powershell
+.venv\Scripts\python predict.py path\to\session.jsonl --watch
+```
 
-1. Copy the numbers from `models\results.json` into the table in `README.md`.
-2. Make a new public repo on GitHub and push this folder to it. `data\` and `models\` are left out automatically.
-3. Upload `models\lite.json` to a Hugging Face model repo, and link it in the README.
-4. Pick a licence (GitHub offers MIT when you add a file named `LICENSE`).
+Or stdin server mode (send one session path per line, get one JSON object per line):
 
-I can do 1 and, if you give me the go-ahead, 2. The accounts and sign-ins are yours.
+```powershell
+.venv\Scripts\python predict.py --serve --mode lite
+```
 
-## 5. RWKV (only after Lite is published)
+## 4. Train RWKV-7 (`0.4B` or `1.5B`) on Google Colab
 
-This part has **never been run**. Expect to fix things.
-
-Make the training file:
+Generate the JSON-output SFT training file locally:
 
 ```powershell
 .venv\Scripts\python rwkv_eta\prepare.py
 ```
 
-Then on [Google Colab](https://colab.research.google.com):
+Then in [Google Colab](https://colab.research.google.com):
 
-1. Runtime, Change runtime type, T4 GPU.
-2. Upload `rwkv_eta\train.sh` and `data\rwkv\train.jsonl`.
-3. Run these in one cell:
+1. **Runtime → Change runtime type → L4 GPU** (or **A100** if burning credits fast). Native `bf16` works cleanly on L4/A100.
+2. Upload your repo (or clone it) along with `data\rwkv\train.jsonl` and `data\test.jsonl`.
+3. Train **0.4B** or **1.5B** (auto-merges LoRA weights into standalone `.pth` files):
 
+```bash
+!bash rwkv_eta/train.sh data/rwkv 1.5b
 ```
-!mkdir -p data && mv train.jsonl data/
-!bash train.sh data
+
+4. **Score every checkpoint right on Colab GPU** (15 seconds instead of running slow on laptop CPU):
+
+```bash
+!python rwkv_eta/score.py --model out_1.5b/rwkv-1.pth --name rwkv-1.5b-ep1 --device cuda
+!python rwkv_eta/score.py --model out_1.5b/rwkv-2.pth --name rwkv-1.5b-ep2 --device cuda
 ```
 
-4. Download the newest `out/rwkv-N.pth` and save it as `models\rwkv.pth`.
-
-Back on your laptop:
+5. Pick the checkpoint with the lowest validation/test error, save it locally as `models\rwkv-1.5b.pth` (or `models\rwkv-0.4b.pth`), and run it:
 
 ```powershell
 uv pip install --python .venv rwkv torch
+.venv\Scripts\python predict.py path\to\session.jsonl --mode rwkv-1.5b --watch
 ```
 
-```powershell
-.venv\Scripts\python rwkv_eta\score.py
-```
+## For Gretzky's TUI
 
-```powershell
-.venv\Scripts\python predict.py path\to\session.jsonl --mode rwkv
-```
-
-If it isn't training by midday on December 19, drop it and submit Lite. Remove the RWKV row from the README.
-
-## For Gretzky
-
-Their loading bar runs `predict.py <session.jsonl>` and reads `eta_seconds` from the output.
-
-## If something breaks
-
-Paste me the whole error. To rebuild the data from scratch:
-
-```powershell
-.venv\Scripts\python scripts\get_data.py
-```
-
-```powershell
-.venv\Scripts\python scripts\build_dataset.py data\raw\trace-commons data\raw\alinciocan data\raw\armand0e
-```
+Run `predict.py <session.jsonl> --watch --mode lite` (or `rwkv-1.5b`) and read JSON lines:
+- `eta_seconds` (smoothed countdown)
+- `eta_range` (`[low_s, high_s]` uncertainty band)
+- `remaining_tokens` & `remaining_steps`
+- `est_cost_usd`
+- `status` & `reason`
+- `delta_seconds` (for Delta Pill jumps)
+- `live_tok_per_s` & `live_tool_s`
+- `speed_note` (optional fast-tier comparison)
