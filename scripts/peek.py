@@ -11,5 +11,9 @@ examples = load("data/train.jsonl")
 random.seed(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
 with open("data/peek.txt", "w", encoding="utf-8") as out:
     for n, e in enumerate(random.sample(examples, min(20, len(examples))), 1):
-        out.write(f"===== {n}/20  ({e.session_id})\nANSWER: {e.target:.0f} seconds left, status '{e.status}'\n\n{e.summary}\n\n")
+        out.write(
+            f"===== {n}/20  ({e.session_id}) [{e.stage}]\n"
+            f"ANSWER: {e.target:.0f} tok, {e.target_steps:.0f} steps ({e.target_s:.0f}s) | {e.status}: {e.reason}\n\n"
+            f"{e.summary}\n\n"
+        )
 print("wrote data/peek.txt")
