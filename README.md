@@ -1,6 +1,6 @@
-# lynxhorizon
+# agent-eta
 
-**How much longer?** A local, model-agnostic ETA for live AI coding-agent sessions (Claude Code, Codex CLI, OpenCode, Antigravity). It reads the session log your agent is already writing and predicts remaining tokens, tool steps, seconds, and cost.
+**How much longer?** A local, model-agnostic ETA for live AI coding-agent sessions (Claude Code, Codex CLI, OpenCode, Antigravity). It reads the session log your agent is already writing and predicts remaining tokens, tool steps, seconds, and cost. The models are called **lynxhorizon-1**.
 
 ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 
