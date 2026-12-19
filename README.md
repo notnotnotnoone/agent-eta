@@ -1,5 +1,7 @@
 # agent-eta
 
+**[🤗 Model weights on Hugging Face: `notnotnotnoone/lynxhorizon-1`](https://huggingface.co/notnotnotnoone/lynxhorizon-1)** — flash (RWKV-7 0.4B), pro (RWKV-7 1.5B), and the epoch-1 checkpoint.
+
 **How much longer?** A local, model-agnostic ETA for live AI coding-agent sessions (Claude Code, Codex CLI, OpenCode, Antigravity). It reads the session log your agent is already writing and predicts remaining tokens, tool steps, seconds, and cost. The models are called **lynxhorizon-1**.
 
 ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
@@ -71,7 +73,7 @@ Pro is the best model on `early`-stage turns (6,454 vs 6,999.9 token MAE for lit
 | lynxhorizon-1 flash | RWKV-7 `rwkv7-g1d-0.4b` (BlinkDL), LoRA via RWKV-PEFT | [🤗 `rwkv-0.4b.pth`](https://huggingface.co/notnotnotnoone/lynxhorizon-1) |
 | lynxhorizon-1 pro | RWKV-7 `rwkv7-g1n-1.5b` (BlinkDL), LoRA via RWKV-PEFT | [🤗 `rwkv-1.5b.pth`](https://huggingface.co/notnotnotnoone/lynxhorizon-1) |
 
-Weights for flash and pro (plus the intermediate `rwkv-1.5b-ep1.pth` checkpoint) are released on Hugging Face at [`notnotnotnoone/lynxhorizon-1`](https://huggingface.co/notnotnotnoone/lynxhorizon-1). They were fine-tuned on data that includes private session logs; the weights are published and the logs stay private. The training and scoring code is in `rwkv_eta/`.
+Weights for flash and pro (plus the intermediate `rwkv-1.5b-ep1.pth` checkpoint) are released on Hugging Face at [`notnotnotnoone/lynxhorizon-1`](https://huggingface.co/notnotnotnoone/lynxhorizon-1). The training and scoring code is in `rwkv_eta/`.
 
 ## Quickstart
 
