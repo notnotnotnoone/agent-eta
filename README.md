@@ -68,10 +68,10 @@ Pro is the best model on `early`-stage turns (6,454 vs 6,999.9 token MAE for lit
 | Model | Derived from | Weights |
 |---|---|---|
 | lynxhorizon-1 lite | `BAAI/bge-small-en-v1.5` embeddings + XGBoost (dual-head, 20/80 quantile) | `models/lite.json`, included |
-| lynxhorizon-1 flash | RWKV-7 `rwkv7-g1d-0.4b` (BlinkDL), LoRA via RWKV-PEFT | coming later |
-| lynxhorizon-1 pro | RWKV-7 `rwkv7-g1n-1.5b` (BlinkDL), LoRA via RWKV-PEFT | coming later |
+| lynxhorizon-1 flash | RWKV-7 `rwkv7-g1d-0.4b` (BlinkDL), LoRA via RWKV-PEFT | [🤗 `rwkv-0.4b.pth`](https://huggingface.co/notnotnotnoone/lynxhorizon-1) |
+| lynxhorizon-1 pro | RWKV-7 `rwkv7-g1n-1.5b` (BlinkDL), LoRA via RWKV-PEFT | [🤗 `rwkv-1.5b.pth`](https://huggingface.co/notnotnotnoone/lynxhorizon-1) |
 
-The flash and pro weights were fine-tuned on data that includes private session logs. I'll release the weights later; the logs stay private. The training and scoring code is in `rwkv_eta/`.
+Weights for flash and pro (plus the intermediate `rwkv-1.5b-ep1.pth` checkpoint) are released on Hugging Face at [`notnotnotnoone/lynxhorizon-1`](https://huggingface.co/notnotnotnoone/lynxhorizon-1). They were fine-tuned on data that includes private session logs; the weights are published and the logs stay private. The training and scoring code is in `rwkv_eta/`.
 
 ## Quickstart
 
